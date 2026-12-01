@@ -58,6 +58,7 @@ export function TryScene() {
               letter={String.fromCharCode(65 + pos)}
               label={d.options[i]}
               state={!answered ? 'idle' : i === d.answer ? 'correct' : i === picked ? 'wrong' : 'idle'}
+              picked={i === picked}
               dimmed={answered && i !== d.answer && i !== picked}
               notes={{ correct: 'The mistake', wrong: 'Your pick: this part is safe' }}
               onPress={() => {

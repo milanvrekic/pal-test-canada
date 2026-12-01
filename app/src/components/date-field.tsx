@@ -21,6 +21,7 @@ export function DateField({
   label,
   shortLabel,
   invalid,
+  min,
 }: {
   value: string;
   onChange: (iso: string) => void;
@@ -29,10 +30,15 @@ export function DateField({
   /** Short text shown beside the iOS picker. Defaults to the label. */
   shortLabel?: string;
   invalid?: boolean;
+  /** The earliest date that can be picked (YYYY-MM-DD). */
+  min?: string;
+  /** Web only: the input's id. Ignored here. */
+  id?: string;
 }) {
   const theme = useTheme();
   const date = value ? fromIso(value) : max ? fromIso(max) : new Date();
   const maximumDate = max ? fromIso(max) : undefined;
+  const minimumDate = min ? fromIso(min) : undefined;
   // iOS always shows a date and only reports changes, so a date left as shown (today) was never picked. Make the shown
   // date the value.
   const shown = toIso(date);
@@ -58,6 +64,7 @@ export function DateField({
           mode="date"
           display="compact"
           maximumDate={maximumDate}
+          minimumDate={minimumDate}
           accentColor={theme.accent}
           accessibilityLabel={label}
           onChange={(_, d) => d && onChange(toIso(d))}
@@ -76,6 +83,7 @@ export function DateField({
           value: date,
           mode: 'date',
           maximumDate,
+          minimumDate,
           onChange: (e, d) => e.type === 'set' && d && onChange(toIso(d)),
         })
       }

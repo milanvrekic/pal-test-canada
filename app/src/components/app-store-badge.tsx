@@ -1,5 +1,6 @@
 import { Link, type Href } from 'expo-router';
-import { Image, Pressable } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Platform, Pressable } from 'react-native';
 
 import { PAL_TEST_APP_STORE_URL } from '@/lib/handoff';
 
@@ -27,4 +28,16 @@ export function AppStoreBadge() {
       </Pressable>
     </Link>
   );
+}
+
+/**
+ * True on the website when it is open in an Android browser. PAL Test is not on Google Play yet, so an iPhone download
+ * prompt means nothing there. False until mounted, so the pre-rendered page and its first render agree.
+ */
+export function useAndroidBrowser(): boolean {
+  const [android, setAndroid] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined') setAndroid(/Android/i.test(navigator.userAgent));
+  }, []);
+  return android;
 }
