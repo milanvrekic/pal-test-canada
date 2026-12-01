@@ -1,8 +1,8 @@
-import { Link, type Href } from 'expo-router';
+import { Link, type Href, useFocusEffect } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 
 import { page } from '@/lib/seo';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -30,6 +30,7 @@ import { coursesPath, drills, practicalDrills, questions } from '@/lib/content';
 import { useProvince } from '@/lib/province';
 import { useCourse } from '@/lib/course';
 import { useProgress } from '@/lib/progress';
+import { type SavedSession, loadSessions } from '@/lib/session';
 import { useTracker } from '@/lib/tracker';
 
 export function generateMetadata(): Metadata {
@@ -60,6 +61,7 @@ type ExamLite = { correct: number; total: number };
 export default function Home() {
   const t = useTheme();
   const [course, setCourse] = useCourse();
+  const unfinished = useUnfinished(course);
   const [allTopics, setAllTopics] = useState(false);
   const { progress, loaded } = useProgress();
   const { tracker } = useTracker();
@@ -105,7 +107,7 @@ export default function Home() {
     return (
       <Screen>
         {picker}
-        {loaded ? <UpNext course={course} due={due} stats={sorted} exams={exams} ready={ready} examSize={examSize} /> : null}
+        {loaded ? <UpNext unfinished={unfinished} course={course} due={due} stats={sorted} exams={exams} ready={ready} examSize={examSize} /> : null}
         <OtherWays course={course} examSize={examSize} />
         {readinessPanel}
         {topics}
@@ -148,6 +150,12 @@ export default function Home() {
           <TryScene />
         </Col>
       </Split>
+
+      {unfinished ? (
+        <View style={{ alignSelf: 'flex-start' }}>
+          <Button label={unfinishedLabel(unfinished)} href={{ pathname: '/quiz', params: { course, mode: unfinished.mode, resume: '1' } }} />
+        </View>
+      ) : null}
 
       {due > 0 ? (
         <View style={{ alignSelf: 'flex-start' }}>
@@ -300,7 +308,29 @@ function OtherWays({ course, examSize }: { course: Course; examSize: number }) {
 }
 
 /** The app's first card: the single most useful thing to do now, from the learner's own history. */
+/**
+ * The newest unfinished exam or mock for the course, if any. Checked again each time Home comes into view, since Home
+ * stays mounted behind the quiz in the app.
+ */
+function useUnfinished(course: Course): SavedSession | null {
+  const [unfinished, setUnfinished] = useState<SavedSession | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void loadSessions(course).then((s) => live && setUnfinished(s[0] ?? null));
+      return () => {
+        live = false;
+      };
+    }, [course]),
+  );
+  return unfinished;
+}
+
+const unfinishedLabel = (s: SavedSession) =>
+  `Finish your ${s.mode === 'mock' ? 'test-day mock' : 'practice exam'}: question ${s.picks.length + 1} of ${s.set.length}`;
+
 function UpNext({
+  unfinished,
   course,
   due,
   stats,
@@ -308,6 +338,7 @@ function UpNext({
   ready,
   examSize,
 }: {
+  unfinished: SavedSession | null;
   course: Course;
   due: number;
   stats: TopicStat[];
@@ -316,10 +347,19 @@ function UpNext({
   examSize: number;
 }) {
   const t = useTheme();
+  // An unfinished exam or mock comes first: otherwise it could only be found by reopening that same exam.
   // The same rule as readiness: a topic is only weak once at least three of its questions have been answered.
   const weak = weakTopics(stats)[0];
-  const next: { title: string; body: string; label: string; href: Href } =
-    due > 0
+  const next: { title: string; body: string; label: string; href: Href } = unfinished
+    ? {
+        title: `Finish your ${unfinished.mode === 'mock' ? 'test-day mock' : 'practice exam'}`,
+        body: `You answered ${unfinished.picks.length} of ${unfinished.set.length} questions${
+          unfinished.remainingMs !== null ? `, with ${Math.ceil(unfinished.remainingMs / 60_000)} minutes left on the clock` : ''
+        }. It counts toward readiness once it's finished.`,
+        label: `Continue from question ${unfinished.picks.length + 1}`,
+        href: { pathname: '/quiz', params: { course, mode: unfinished.mode, resume: '1' } },
+      }
+    : due > 0
       ? {
           title: `Review ${due} missed question${due === 1 ? '' : 's'}`,
           body: 'Questions you got wrong come back after 1, 3 and 7 days until they stick.',

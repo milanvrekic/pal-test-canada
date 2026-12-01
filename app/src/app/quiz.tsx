@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, AppState, BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AnswerOption, Feedback, ReportLink, sourceLine } from '@/components/answer';
 import { FeaturedHandoff, HandoffCards } from '@/components/handoff-cards';
@@ -53,10 +53,19 @@ export default function Quiz() {
   const mode: Mode = rawMode === 'exam' || rawMode === 'review' || rawMode === 'mock' ? rawMode : 'practice';
   const topic = one(params.topic);
   // A new key starts a fresh session when "Go again" changes the t parameter.
-  return <Session key={`${course}:${mode}:${topic ?? ''}:${one(params.t) ?? ''}`} course={course} mode={mode} topic={topic} />;
+  // resume=1 (Home's "Finish your exam" button) picks the saved sitting up without asking again.
+  return (
+    <Session
+      key={`${course}:${mode}:${topic ?? ''}:${one(params.t) ?? ''}`}
+      course={course}
+      mode={mode}
+      topic={topic}
+      autoResume={one(params.resume) === '1'}
+    />
+  );
 }
 
-function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: string | undefined }) {
+function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mode; topic: string | undefined; autoResume: boolean }) {
 
   const { progress, loaded } = useProgress();
   const [set, setSet] = useState<Question[] | null>(null);
@@ -129,12 +138,44 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
       return recordExam(next, { course, date: day, correct, total: set.length });
     });
     setSelected(null);
-    clearSession();
+    clearSession(course, mode as 'exam' | 'mock');
     track({ name: 'test_completed', course, mode, correct, total: set.length });
     setPicks(allPicks);
     setIndex(set.length);
   }, [timeUp]); // eslint-disable-line react-hooks/exhaustive-deps
   const router = useRouter();
+
+  // An exam or mock is also saved whenever it is left: Quit, Back, another tab or app, or the page closing. Saving only
+  // after each answer lost the time spent on the current question, so a mock left after 30 minutes on one question
+  // came back with the full hour. The latest state is kept here because the listeners are added once.
+  const live = useRef<{ course: Course; mode: 'exam' | 'mock'; set: Question[]; picks: number[]; deadline: number | null } | null>(null);
+  live.current =
+    (mode === 'exam' || mode === 'mock') && set && index < set.length && picks.length > 0 ? { course, mode, set, picks, deadline } : null;
+  useEffect(() => {
+    const persist = () => {
+      const l = live.current;
+      if (!l) return;
+      const remainingMs = l.deadline ? Math.max(0, l.deadline - Date.now()) : null;
+      if (remainingMs === 0) return; // time is up: the sitting is being finished, not saved
+      saveSession({ course: l.course, mode: l.mode, set: l.set, picks: l.picks, remainingMs, savedOn: today() });
+    };
+    const onHide = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'hidden') persist();
+    };
+    const app = AppState.addEventListener('change', (state) => state !== 'active' && persist());
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('pagehide', persist);
+      document.addEventListener('visibilitychange', onHide);
+    }
+    return () => {
+      persist();
+      app.remove();
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.removeEventListener('pagehide', persist);
+        document.removeEventListener('visibilitychange', onHide);
+      }
+    };
+  }, []);
   // Android's Back button asks before leaving a session, like the on-screen Back and Quit. Set further down, once the
   // session is on screen; the loading, empty and results screens leave Back alone.
   const hardwareBack = useRef<() => boolean>(() => false);
@@ -145,6 +186,17 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
     return () => sub.remove();
   }, []);
 
+  const resumeSaved = (s: SavedSession) => {
+    setPicks(s.picks);
+    setIndex(s.picks.length);
+    if (s.remainingMs !== null) setDeadline(Date.now() + s.remainingMs);
+    setSet(s.set);
+    setSaved(null);
+  };
+  useEffect(() => {
+    if (autoResume && saved && !set) resumeSaved(saved);
+  }, [autoResume, saved]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Build the question set once, after saved progress has loaded.
   useEffect(() => {
     if (!loaded || set || saved !== null) return;
@@ -154,13 +206,7 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
   }, [loaded, set, saved, mode, course, topic, progress]);
 
   if (!set && saved) {
-    const resume = () => {
-      setPicks(saved.picks);
-      setIndex(saved.picks.length);
-      if (saved.remainingMs !== null) setDeadline(Date.now() + saved.remainingMs);
-      setSet(saved.set);
-      setSaved(null);
-    };
+    const resume = () => resumeSaved(saved);
     return (
       <Screen>
         <Card style={{ gap: Spacing.three }}>
@@ -176,7 +222,7 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
             variant="secondary"
             label="Start a new one"
             onPress={() => {
-              clearSession();
+              clearSession(course, mode as 'exam' | 'mock');
               setSaved(null);
             }}
           />
@@ -228,7 +274,7 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
     if (index + 1 === set.length) {
       const correct = set.filter((item, i) => allPicks[i] === item.answer).length;
       if (mode === 'exam' || mode === 'mock') updateProgress((p) => recordExam(p, { course, date: today(), correct, total: set.length }));
-      if (isExam) clearSession();
+      if (isExam) clearSession(course, mode as 'exam' | 'mock');
       track({ name: 'test_completed', course, mode, correct, total: set.length });
     } else if (mode === 'exam' || mode === 'mock') {
       // Saved after every answer, so a closed tab or app doesn't lose the sitting.

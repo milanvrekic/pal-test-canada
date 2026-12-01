@@ -1,0 +1,97 @@
+
+> pal-test-canada@1.1.0 build:web
+> npm run content && expo export --platform web && node --experimental-strip-types --no-warnings ../tools/postexport.mjs dist
+
+
+> pal-test-canada@1.1.0 content
+> node ../tools/compile-content.mjs
+
+Bundle 704c834b853f: 222 questions (cfsc 118, crfsc 104), 9 guides, 10 drills, 17 course listings, 7 practical drills, 0 draft warning(s).
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Starting Metro Bundler
+
+Static rendering is enabled. Learn more: https://docs.expo.dev/router/web/static-rendering/
+λ Bundled 2058ms node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js (921 modules)
+Web Bundled 2759ms node_modules/expo-router/entry.js (891 modules)
+
+› web bundles (27):
+_expo/static/css/global-68e7a792068d0fcb386ff648f2d8efef.css (848B)
+_expo/static/js/web/__common-de64f0f8d65369f0db348e3152f3ae74.js (381KB)
+_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js (3.5KB)
+_expo/static/js/web/_layout-5d34ae4c7a73e918c851e8751616c78a.js (2.1KB)
+_expo/static/js/web/_layout-e74a299167041a4106ec200a2b69bd5c.js (1.2KB)
+_expo/static/js/web/[province]-ae92b2d8514b1e3c163939f062f2aae7.js (4.4KB)
+_expo/static/js/web/[province]-d6d2a39fbf02a13f4e21bd6cbd02f855.js (3.8KB)
+_expo/static/js/web/[slug]-b80ae8e6c7ab6fb3f9201d038765ccaa.js (6.1KB)
+_expo/static/js/web/+not-found-ed6039d4e46df62508c2af909ac89003.js (1.3KB)
+_expo/static/js/web/about-a4d6b2fd4e7b5c4f971058088ef24173.js (3.5KB)
+_expo/static/js/web/apply-022511856ff5a6252c83dc3bb4cc4629.js (5.6KB)
+_expo/static/js/web/cfsc-practice-test-24ab7cfcd7ae8a3ab1310d0af8aaa4c9.js (726B)
+_expo/static/js/web/crfsc-practice-test-9efe15d1eb7b27ecf6ccbeda6af48143.js (787B)
+_expo/static/js/web/entry-9d767708f1098a339a341e3ca31fc730.js (1.1MB)
+_expo/static/js/web/flashcards-3c32726ebc2c2ce5480a5c0a42885864.js (5.2KB)
+_expo/static/js/web/index-20fa062b17ddfddbf61e3e3e5d255e15.js (25KB)
+_expo/static/js/web/index-42b92fd3ea0f090ad9bf98537a57a7fd.js (1.3KB)
+_expo/static/js/web/index-d858b4d4414e089fa1cecb23225d0b7a.js (5.1KB)
+_expo/static/js/web/index-f7fb5fbf860b376c4ea5257addea16fb.js (2.9KB)
+_expo/static/js/web/more-9e2a7da7c830e2caf94b11ce0326b5f8.js (4KB)
+_expo/static/js/web/pal-test-questions-29733df8ca349ff93c7f93f491d94acf.js (816B)
+_expo/static/js/web/practical-77993b9da8a19a85ee34186c670dfda2.js (22KB)
+_expo/static/js/web/quiz-9b13c9db3188c0bfb60e1e1e3b59043f.js (18KB)
+_expo/static/js/web/rules-397343fec606e3606138cc7b857581fb.js (7.7KB)
+_expo/static/js/web/spot-95fe58493630dd9df16b4dc82eb5cdbe.js (8.7KB)
+_expo/static/js/web/support-2fcdef74f116ceeff9fad05d4c9a2ceb.js (3.1KB)
+_expo/static/js/web/terms-9c71af8837354f6ac16cf27bd8188512.js (4.8KB)
+
+› Static routes (44):
+/quiz (34KB)
+/more (56KB)
+/spot (34KB)
+/about (39KB)
+/apply (47KB)
+/rules (49KB)
+/terms (41KB)
+/ (index) (66KB)
+/privacy (39KB)
+/support (40KB)
+/practical (37KB)
+/+not-found (34KB)
+/flashcards (35KB)
+/(tabs)/more (56KB)
+/(tabs)/spot (34KB)
+/(tabs) (66KB)
+/guides (46KB)
+/guides/[slug] (33KB)
+/wait-times/bc (51KB)
+/wait-times/ab (51KB)
+/wait-times/on (51KB)
+/pal-courses/ab (52KB)
+/pal-courses/bc (77KB)
+/pal-courses/nb (46KB)
+/pal-courses/ns (45KB)
+/pal-courses/on (47KB)
+/guides/exam-day (47KB)
+/(tabs)/practical (37KB)
+/wait-times (65KB)
+/pal-courses (48KB)
+/cfsc-practice-test (108KB)
+/pal-test-questions (123KB)
+/guides/pal-vs-rpal (49KB)
+/crfsc-practice-test (110KB)
+/guides/after-the-exam (48KB)
+/wait-times/[province] (33KB)
+/pal-courses/[province] (34KB)
+/(tabs)/wait-times (65KB)
+/guides/what-fails-people (51KB)
+/guides/after-you-get-your-pal (63KB)
+/guides/can-you-hunt-with-a-pal (47KB)
+/guides/how-hard-is-the-pal-test (46KB)
+/guides/how-to-get-your-pal-in-bc (50KB)
+/guides/how-to-get-a-hunting-licence-in-bc (51KB)
+
+Exported: dist
+404.html written; _sitemap.html removed
+sw.js: 35 pages and 63 files saved for offline use
+sitemap.xml: 33 pages
+agent files: llms.txt, llms-full.txt, 13 markdown pages; structured data on 22 pages
