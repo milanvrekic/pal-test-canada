@@ -4,6 +4,7 @@
 //   the copy gets a title and noindex tag.
 // - Drops Expo's route list (_sitemap.html) in case the plugin option ever stops applying.
 // - Writes sitemap.xml.
+// - Writes _redirects so unknown /guides/, /wait-times/ and /pal-courses/ addresses get their route's own not-found page.
 import { readdirSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -18,5 +19,26 @@ rmSync(join(dist, '_sitemap.html'), { force: true });
 // Route groups like (tabs) are also exported under their folder name; the same pages already exist at their real URLs.
 for (const f of readdirSync(dist)) if (f.startsWith('(')) rmSync(join(dist, f), { recursive: true, force: true });
 console.log('404.html written; _sitemap.html removed');
+
+// Unknown addresses under a page with a parameter (/guides/nope, /wait-times/zz, /pal-courses/zz) used to get the
+// site-wide 404 page, which then turned into the route's own "not found" message once the app started: a flash of the
+// wrong page and a React hydration error. Serve that route's own pre-rendered template instead, still with a 404 status.
+// A file named like the address (guides/exam-day.html) always wins over these rules on Netlify.
+{
+  const templates = [
+    ['guides', '[slug].html'],
+    ['wait-times', '[province].html'],
+    ['pal-courses', '[province].html'],
+  ];
+  const rules = [];
+  for (const [dir, file] of templates) {
+    const src = join(dist, dir, file);
+    if (!existsSync(src)) throw new Error(`${dir}/${file} missing from the export`);
+    writeFileSync(join(dist, dir, '404.html'), readFileSync(src, 'utf8').replace('</head>', `${head}</head>`));
+    rules.push(`/${dir}/*  /${dir}/404.html  404`);
+  }
+  writeFileSync(join(dist, '_redirects'), rules.join('\n') + '\n');
+  console.log(`_redirects: ${rules.length} not-found rules`);
+}
 await import('./sitemap.mjs');
 await import('./agent-files.mjs');

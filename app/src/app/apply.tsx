@@ -59,7 +59,7 @@ export default function Apply() {
             <Card key={item.id} style={{ gap: Spacing.two }}>
               <Pressable
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: done }}
+                accessibilityState={{ checked: done }} aria-checked={done}
                 onPress={() => updateTracker((t) => ({ ...t, done: { ...t.done, [key]: !done } }))}
                 style={styles.row}>
                 <View style={[styles.box, { borderColor: done ? theme.success : theme.borderStrong, backgroundColor: done ? theme.success : 'transparent' }]}>

@@ -42,7 +42,7 @@ function ModeSwitch({ mode, onCards, onPick }: { mode: 'cards' | 'pick'; onCards
           ['pick', 'Put steps in order', onPick],
         ] as const
       ).map(([id, label, go]) => (
-        <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: mode === id }} onPress={go} style={[styles.segItem, mode === id ? { backgroundColor: theme.backgroundElement } : null]}>
+        <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: mode === id }} aria-selected={mode === id} onPress={go} style={[styles.segItem, mode === id ? { backgroundColor: theme.backgroundElement } : null]}>
           <ThemedText type="smallBold" themeColor={mode === id ? 'accent' : 'textSecondary'}>
             {label}
           </ThemedText>
@@ -88,7 +88,7 @@ function DrillCards({ onOrder, onPick }: { onOrder: (d: PracticalDrill) => void;
         <ModeSwitch mode="cards" onCards={() => {}} onPick={onPick} />
         <View style={styles.chips} accessibilityRole="radiogroup">
           {(['all', 'cfsc', 'crfsc'] as const).map((c) => (
-            <Pressable key={c} accessibilityRole="radio" accessibilityState={{ checked: course === c }} onPress={() => setCourse(c)} style={[styles.chip, course === c ? { backgroundColor: theme.accent, borderColor: theme.accent } : { borderColor: theme.borderStrong }]}>
+            <Pressable key={c} accessibilityRole="radio" accessibilityState={{ checked: course === c }} aria-checked={course === c} onPress={() => setCourse(c)} style={[styles.chip, course === c ? { backgroundColor: theme.accent, borderColor: theme.accent } : { borderColor: theme.borderStrong }]}>
               <ThemedText type="smallBold" style={{ color: course === c ? theme.onAccent : theme.text }}>
                 {c === 'all' ? 'All' : c === 'cfsc' ? 'Non-restricted' : 'Restricted'}
               </ThemedText>
