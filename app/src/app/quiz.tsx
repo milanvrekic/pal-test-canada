@@ -65,7 +65,7 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
   const [now, setNow] = useState(() => Date.now());
   // Keyboard answering on the web: A–F or 1–6 picks an answer, Enter goes on. The handlers change every render, so the
   // listener (added once) calls whatever the latest render stored here.
-  const keys = useRef<{ choose?: (i: number) => void; next?: () => void; count: number }>({ count: 0 });
+  const keys = useRef<{ choose?: (i: number) => void; next?: () => void; count: number; canGoOn?: boolean }>({ count: 0 });
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
@@ -78,14 +78,21 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
         e.preventDefault();
         keys.current.choose(i);
       } else if (e.key === 'Enter' && keys.current.next) {
-        // Enter on a focused button already presses it; don't press Next a second time.
-        if (target?.closest?.('button,a,[role="button"],[role="link"],[role="radio"]')) return;
+        // Enter on a focused button or link already presses it; don't press Next a second time.
+        if (target?.closest?.('button,a,[role="button"],[role="link"]')) return;
+        // A focused answer is focused because it was just clicked. Once an answer is picked, Enter goes on, as the hint
+        // says; the answer itself must not see the key, or it would press itself. With nothing picked yet, Enter on a
+        // focused answer picks it, as usual.
+        const onAnswer = !!target?.closest?.('[role="radio"]');
+        if (onAnswer && !keys.current.canGoOn) return;
         e.preventDefault();
+        if (onAnswer) e.stopPropagation();
         keys.current.next();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Capture phase: React Native for web stops Enter at a focused answer, so a listener on the way up never heard it.
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
   // Test-day mock: start the clock once the questions are ready, tick every second.
@@ -103,14 +110,15 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
   useEffect(() => {
     if (!timeUp || !set) return;
     // The answer on screen counts even if Next wasn't pressed (the bar already said "Saved"). Unanswered questions
-    // count as wrong, as on a real test, and are recorded as missed so they come back in Review.
+    // count as wrong in the score, as on a real test, but they are not recorded as answers: they were never seen, so
+    // they must not lower topic scores or fill Review.
     const answered = selected !== null ? [...picks, selected] : picks;
     const allPicks = [...answered, ...Array(set.length - answered.length).fill(-1)];
     const correct = set.filter((item, i) => allPicks[i] === item.answer).length;
     const day = today();
     updateProgress((p) => {
       let next = p;
-      for (let i = picks.length; i < set.length; i++) next = recordAnswer(next, set[i].id, allPicks[i] === set[i].answer, day);
+      if (selected !== null) next = recordAnswer(next, set[picks.length].id, selected === set[picks.length].answer, day);
       return recordExam(next, { course, date: day, correct, total: set.length });
     });
     setSelected(null);
@@ -172,7 +180,7 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
     setSelected(null);
     setIndex(index + 1);
   };
-  keys.current = quitting ? { count: 0 } : { choose, next, count: q.options.length };
+  keys.current = quitting ? { count: 0 } : { choose, next, count: q.options.length, canGoOn: selected !== null };
 
   const isLast = index + 1 === set.length;
   const verdict = showFeedback ? (selected === q.answer ? 'correct' : 'wrong') : null;
@@ -266,6 +274,7 @@ function Session({ course, mode, topic }: { course: Course; mode: Mode; topic: s
               showFeedback ? (i === q.answer ? 'correct' : i === selected ? 'wrong' : 'idle') : i === selected ? 'selected' : 'idle'
             }
             dimmed={showFeedback && i !== q.answer && i !== selected}
+            picked={i === selected}
             onPress={() => choose(i)}
           />
         ))}
@@ -319,7 +328,9 @@ function Results({ heading, set, picks, mode, course, topic }: { heading: string
             Questions to review
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            These come back in Review tomorrow, then after 3 and 7 days, until you get them right each time.
+            {missed.some(({ pick }) => pick < 0)
+              ? 'Ones you answered come back in Review tomorrow, then after 3 and 7 days, until you get them right each time. Ones you didn’t reach before time ran out are not added.'
+              : 'These come back in Review tomorrow, then after 3 and 7 days, until you get them right each time.'}
           </ThemedText>
           {missed.map(({ q, pick }) => (
             <Card key={q.id} style={[styles.explain, { borderLeftColor: theme.danger }]}>

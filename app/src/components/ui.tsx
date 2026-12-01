@@ -274,7 +274,7 @@ export function Button({ label, onPress, href, variant = 'primary', disabled, si
     : { primary: theme.onAccent, secondary: theme.text, inverse: '#0A0B0E', glass: '#FFFFFF' }[v];
   // The look lives on an inner View: Link asChild replaces the style of the element it wraps.
   const body = (
-    <Pressable accessibilityRole={href ? 'link' : 'button'} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}>
+    <Pressable accessibilityRole={href ? 'link' : 'button'} accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} disabled={disabled} onPress={onPress}>
       {({ pressed }) => (
         <View style={[styles.button, size === 'lg' ? styles.buttonLg : null, look, pressed && !disabled ? styles.pressed : null]}>
           <ThemedText type="bold" style={{ color, textAlign: 'center', fontSize: size === 'lg' ? 17 : 16 }}>
