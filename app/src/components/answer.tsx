@@ -12,6 +12,7 @@ export function AnswerOption({
   label,
   state,
   dimmed,
+  picked,
   notes = { correct: 'Correct answer', wrong: 'Your answer' },
   onPress,
 }: {
@@ -19,6 +20,8 @@ export function AnswerOption({
   label: string;
   state: 'idle' | 'selected' | 'correct' | 'wrong';
   dimmed?: boolean;
+  /** This is the answer the person chose. Defaults to what `state` implies; pass it when a correct pick is shown as `correct`. */
+  picked?: boolean;
   notes?: { correct: string; wrong: string };
   onPress: () => void;
 }) {
@@ -39,7 +42,10 @@ export function AnswerOption({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: state === 'selected' || state === 'wrong' }}
+      // React Native for web ignores accessibilityState, so the aria prop is what tells screen readers on the website
+      // which answer is picked. Native reads either.
+      accessibilityState={{ checked: picked ?? (state === 'selected' || state === 'wrong') }}
+      aria-checked={picked ?? (state === 'selected' || state === 'wrong')}
       accessibilityLabel={`${letter}. ${label}${suffix}`}
       onPress={() => {
         if (state === 'idle') haptic.tap();

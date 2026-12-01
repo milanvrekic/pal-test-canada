@@ -25,7 +25,7 @@ function Choice({ active, label, sub, onPress }: { active: boolean; label: strin
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: active }}
+      accessibilityState={{ checked: active }} aria-checked={active}
       onPress={onPress}
       style={[styles.choice, active ? { borderColor: theme.select, backgroundColor: theme.selectBg, borderWidth: 2 } : { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
       <ThemedText type="bold">{label}</ThemedText>

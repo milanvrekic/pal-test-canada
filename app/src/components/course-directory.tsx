@@ -134,7 +134,7 @@ export function CourseDirectory({ data }: { data: ProvinceCourses }) {
               <Pressable
                 key={r.id ?? "all"}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
+                accessibilityState={{ checked: active }} aria-checked={active}
                 onPress={() => setRegion(r.id)}
                 style={[
                   styles.chip,

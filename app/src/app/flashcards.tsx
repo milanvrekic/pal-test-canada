@@ -63,7 +63,7 @@ export default function Flashcards() {
             <Pressable
               key={c}
               accessibilityRole="radio"
-              accessibilityState={{ checked: course === c }}
+              accessibilityState={{ checked: course === c }} aria-checked={course === c}
               onPress={() => setCourse(c)}
               style={[styles.segItem, course === c ? { backgroundColor: theme.accent } : { backgroundColor: theme.backgroundSelected }]}>
               <ThemedText type="smallBold" style={{ color: course === c ? theme.onAccent : theme.text }}>

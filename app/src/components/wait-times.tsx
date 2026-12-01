@@ -123,6 +123,10 @@ export function Tracker({ national }: { national: WaitSummary | null }) {
   const { tracker, loaded } = useTracker();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // "My licence arrived" asks for the day it came (today by default). Recording today was wrong whenever someone
+  // marked it later, and overstated their wait.
+  const [arrival, setArrival] = useState<string | null>(null);
+  const [arrivalError, setArrivalError] = useState<string | null>(null);
   if (!loaded) return null;
 
   const day = today();
@@ -205,15 +209,53 @@ export function Tracker({ national }: { national: WaitSummary | null }) {
               : `${share}% of reported first-time applicants had heard back by day ${elapsed}.`}
           </ThemedText>
         ) : null}
-        <Button
-          variant="signal"
-          label="My licence arrived"
-          onPress={() => {
-            stopReminders(tracker);
-            updateTracker((t) => ({ ...t, arrivedOn: day, reminders: null }));
-          }}
-        />
-        {remindersSupported ? <Reminders tracker={tracker} typicalDays={national?.median ?? null} /> : null}
+        {arrival === null ? (
+          <Button
+            variant="signal"
+            label="My licence arrived"
+            onPress={() => {
+              setArrival(day);
+              setArrivalError(null);
+            }}
+          />
+        ) : (
+          <View style={{ gap: Spacing.two }}>
+            <ThemedText type="bold">When did it arrive?</ThemedText>
+            <DateField
+              id="arrival-date"
+              value={arrival}
+              onChange={(v) => {
+                setArrival(v);
+                setArrivalError(null);
+              }}
+              min={tracker.submittedOn}
+              max={day}
+              label="Date your licence arrived"
+              shortLabel="Arrived"
+              invalid={!!arrivalError}
+            />
+            {arrivalError ? (
+              <ThemedText type="small" themeColor="danger">
+                {arrivalError}
+              </ThemedText>
+            ) : null}
+            <Button
+              variant="signal"
+              label="Save"
+              onPress={() => {
+                const v = arrival.trim();
+                if (!isIsoDay(v)) return setArrivalError('Pick the day your licence arrived.');
+                if (v > day) return setArrivalError('That date is in the future.');
+                if (tracker.submittedOn && v < tracker.submittedOn) return setArrivalError('That is before you sent your application.');
+                stopReminders(tracker);
+                updateTracker((t) => ({ ...t, arrivedOn: v, reminders: null }));
+                setArrival(null);
+              }}
+            />
+            <Button variant="secondary" label="Cancel" onPress={() => setArrival(null)} />
+          </View>
+        )}
+        {remindersSupported && arrival === null ? <Reminders tracker={tracker} typicalDays={national?.median ?? null} /> : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => {
@@ -235,7 +277,7 @@ export function Tracker({ national }: { national: WaitSummary | null }) {
             <Pressable
               key={c.id}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: done }}
+              accessibilityState={{ checked: done }} aria-checked={done}
               onPress={() => updateTracker((t) => ({ ...t, done: { ...t.done, [c.id]: !done } }))}
               style={styles.check}>
               <View style={[styles.box, { borderColor: done ? theme.accent : theme.border, backgroundColor: done ? theme.accent : 'transparent' }]}>

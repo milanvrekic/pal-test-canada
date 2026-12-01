@@ -6,7 +6,7 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { AppStoreBadge } from '@/components/app-store-badge';
+import { AppStoreBadge, useAndroidBrowser } from '@/components/app-store-badge';
 import { HandoffCards } from '@/components/handoff-cards';
 import { TryScene } from '@/components/try-scene';
 import { ThemedText } from '@/components/themed-text';
@@ -60,6 +60,7 @@ type ExamLite = { correct: number; total: number };
  */
 export default function Home() {
   const t = useTheme();
+  const androidBrowser = useAndroidBrowser();
   const [course, setCourse] = useCourse();
   const unfinished = useUnfinished(course);
   const [allTopics, setAllTopics] = useState(false);
@@ -139,12 +140,14 @@ export default function Home() {
               </View>
             ))}
           </View>
-          <View style={{ gap: Spacing.two }}>
-            <ThemedText type="small" themeColor="textSecondary">
-              Study on your iPhone too:
-            </ThemedText>
-            <AppStoreBadge />
-          </View>
+          {androidBrowser ? null : (
+            <View style={{ gap: Spacing.two }}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Study on your iPhone too:
+              </ThemedText>
+              <AppStoreBadge />
+            </View>
+          )}
         </Col>
         <Col basis={360} grow={4}>
           <TryScene />
@@ -253,7 +256,7 @@ function CoursePicker({ course, onChange }: { course: Course; onChange: (c: Cour
           <Pressable
             key={c.id}
             accessibilityRole="radio"
-            accessibilityState={{ checked: active }}
+            accessibilityState={{ checked: active }} aria-checked={active}
             onPress={() => onChange(c.id)}
             style={[styles.segmentItem, active ? [Shadow, { backgroundColor: t.backgroundElement }] : null]}>
             <ThemedText type="bold" themeColor={active ? 'accent' : 'text'}>

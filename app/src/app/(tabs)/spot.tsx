@@ -149,6 +149,7 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
                 letter={['A', 'B', 'C', 'D', 'E'][i] ?? String(i + 1)}
                 label={opt}
                 state={!answered ? 'idle' : i === d.answer ? 'correct' : i === selected ? 'wrong' : 'idle'}
+                picked={i === selected}
                 dimmed={answered && i !== d.answer && i !== selected}
                 notes={{ correct: 'The mistake', wrong: 'Your pick: this part is safe' }}
                 onPress={() => {
