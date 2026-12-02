@@ -1,8 +1,8 @@
-import { Link, type Href } from 'expo-router';
+import { Link, type Href, useFocusEffect } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 
 import { page } from '@/lib/seo';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -26,9 +26,11 @@ import {
   weakTopics,
 } from '@/features/quiz/engine';
 import { useTheme } from '@/hooks/use-theme';
-import { drills, questions } from '@/lib/content';
+import { coursesPath, drills, practicalDrills, questions } from '@/lib/content';
+import { useProvince } from '@/lib/province';
 import { useCourse } from '@/lib/course';
 import { useProgress } from '@/lib/progress';
+import { type SavedSession, loadSessions } from '@/lib/session';
 import { useTracker } from '@/lib/tracker';
 
 export function generateMetadata(): Metadata {
@@ -60,17 +62,20 @@ export default function Home() {
   const t = useTheme();
   const androidBrowser = useAndroidBrowser();
   const [course, setCourse] = useCourse();
+  const unfinished = useUnfinished(course);
   const [allTopics, setAllTopics] = useState(false);
   const { progress, loaded } = useProgress();
   const { tracker } = useTracker();
+  const province = useProvince();
 
   const bank = questions.filter((q) => q.course === course);
   const examSize = Math.min(EXAM_SIZE, bank.length);
   const stats = topicStats(questions, progress, course);
   const due = loaded ? dueForReview(questions, progress, course, today()).length : 0;
-  const ready = readiness(questions, progress, course);
+  // Readiness covers the practical side too: every handling drill for the course, and a run of Spot the mistake.
+  const ready = readiness(questions, progress, course, { drills: practicalDrills, spotScenes: drills.length });
   const exams = progress.exams.filter((e) => e.course === course);
-  const hasHistory = stats.some((s) => s.seen > 0) || exams.length > 0;
+  const hasHistory = stats.some((s) => s.seen > 0) || exams.length > 0 || !!progress.spot || Object.keys(progress.drills ?? {}).length > 0;
   // Weakest first once there is history; biggest first before that.
   const sorted = [...stats].sort((a, b) =>
     hasHistory ? (a.accuracy ?? 2) - (b.accuracy ?? 2) || b.total - a.total : b.total - a.total || a.topic.localeCompare(b.topic),
@@ -103,7 +108,7 @@ export default function Home() {
     return (
       <Screen>
         {picker}
-        {loaded ? <UpNext course={course} due={due} stats={sorted} exams={exams} ready={ready.ready} examSize={examSize} /> : null}
+        {loaded ? <UpNext unfinished={unfinished} course={course} due={due} stats={sorted} exams={exams} ready={ready} examSize={examSize} /> : null}
         <OtherWays course={course} examSize={examSize} />
         {readinessPanel}
         {topics}
@@ -149,6 +154,12 @@ export default function Home() {
         </Col>
       </Split>
 
+      {unfinished ? (
+        <View style={{ alignSelf: 'flex-start' }}>
+          <Button label={unfinishedLabel(unfinished)} href={{ pathname: '/quiz', params: { course, mode: unfinished.mode, resume: '1' } }} />
+        </View>
+      ) : null}
+
       {due > 0 ? (
         <View style={{ alignSelf: 'flex-start' }}>
           <Button
@@ -178,7 +189,7 @@ export default function Home() {
                 sub: 'Mostly handling habits, not missing knowledge',
               },
               {
-                href: '/pal-courses',
+                href: coursesPath(province) as Href,
                 label: 'Where to take the course',
                 sub: 'Course providers by province',
               },
@@ -300,7 +311,29 @@ function OtherWays({ course, examSize }: { course: Course; examSize: number }) {
 }
 
 /** The app's first card: the single most useful thing to do now, from the learner's own history. */
+/**
+ * The newest unfinished exam or mock for the course, if any. Checked again each time Home comes into view, since Home
+ * stays mounted behind the quiz in the app.
+ */
+function useUnfinished(course: Course): SavedSession | null {
+  const [unfinished, setUnfinished] = useState<SavedSession | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void loadSessions(course).then((s) => live && setUnfinished(s[0] ?? null));
+      return () => {
+        live = false;
+      };
+    }, [course]),
+  );
+  return unfinished;
+}
+
+const unfinishedLabel = (s: SavedSession) =>
+  `Finish your ${s.mode === 'mock' ? 'test-day mock' : 'practice exam'}: question ${s.picks.length + 1} of ${s.set.length}`;
+
 function UpNext({
+  unfinished,
   course,
   due,
   stats,
@@ -308,18 +341,28 @@ function UpNext({
   ready,
   examSize,
 }: {
+  unfinished: SavedSession | null;
   course: Course;
   due: number;
   stats: TopicStat[];
   exams: ExamLite[];
-  ready: boolean;
+  ready: { ready: boolean; writtenReady: boolean; drillsLeft: string[]; spotLeft: boolean };
   examSize: number;
 }) {
   const t = useTheme();
+  // An unfinished exam or mock comes first: otherwise it could only be found by reopening that same exam.
   // The same rule as readiness: a topic is only weak once at least three of its questions have been answered.
   const weak = weakTopics(stats)[0];
-  const next: { title: string; body: string; label: string; href: Href } =
-    due > 0
+  const next: { title: string; body: string; label: string; href: Href } = unfinished
+    ? {
+        title: `Finish your ${unfinished.mode === 'mock' ? 'test-day mock' : 'practice exam'}`,
+        body: `You answered ${unfinished.picks.length} of ${unfinished.set.length} questions${
+          unfinished.remainingMs !== null ? `, with ${Math.ceil(unfinished.remainingMs / 60_000)} minutes left on the clock` : ''
+        }. It counts toward readiness once it's finished.`,
+        label: `Continue from question ${unfinished.picks.length + 1}`,
+        href: { pathname: '/quiz', params: { course, mode: unfinished.mode, resume: '1' } },
+      }
+    : due > 0
       ? {
           title: `Review ${due} missed question${due === 1 ? '' : 's'}`,
           body: 'Questions you got wrong come back after 1, 3 and 7 days until they stick.',
@@ -343,7 +386,21 @@ function UpNext({
               label: 'Start practice exam',
               href: { pathname: '/quiz', params: { course, mode: 'exam' } },
             }
-          : ready
+          : ready.writtenReady && ready.drillsLeft.length
+            ? {
+                title: 'Now the handling drills',
+                body: `Your written scores are there. ${ready.drillsLeft.length === 1 ? 'One practical drill is' : `${ready.drillsLeft.length} practical drills are`} left: put the steps in order with no wrong pick.`,
+                label: 'Open the practical trainer',
+                href: '/practical',
+              }
+            : ready.writtenReady && ready.spotLeft
+              ? {
+                  title: 'Spot the mistakes',
+                  body: 'Your written scores are there. Find 80% of the handling mistakes in the photo scenes.',
+                  label: 'Start Spot the mistake',
+                  href: '/spot',
+                }
+          : ready.ready
             ? {
                 title: 'You look ready',
                 body: `Keep it fresh with the timed ${MOCK_MINUTES}-minute mock before course day.`,
@@ -352,7 +409,7 @@ function UpNext({
               }
             : {
                 title: 'Next practice exam',
-                body: `Three in a row at 90% or better means you're ready.`,
+                body: `Three in a row at 90% or better, plus clean handling drills, means you're ready.`,
                 label: 'Start practice exam',
                 href: { pathname: '/quiz', params: { course, mode: 'exam' } },
               };
@@ -510,10 +567,10 @@ function ReadinessPanel({
   const detail = !loaded
     ? ' '
     : ready.ready
-      ? 'Your last three practice exams were 90% or better and no topic is weak.'
+      ? 'Your last three practice exams were 90% or better, no topic is weak, and your handling drills are clean.'
       : hasHistory
         ? ready.reasons.join(' ')
-        : 'Score 90% or better on three practice exams in a row, with no weak topic. The real test needs 80%, so 90% gives you a 10-point buffer for nerves on the day.';
+        : 'Score 90% or better on three practice exams in a row, with no weak topic, then run each practical drill with no wrong pick and find 80% of the mistakes in Spot the mistake. The real tests need 80%, so 90% gives you a 10-point buffer for nerves on the day.';
   return (
     <View style={{ gap: Spacing.three }}>
       <ThemedText type="heading" accessibilityRole="header">

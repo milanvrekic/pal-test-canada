@@ -3,6 +3,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import { type Progress, emptyProgress } from '@/features/quiz/engine';
 
+import { clearAllSessions } from './session';
+
 // Progress lives on the device only. Browser storage on web, device storage on mobile.
 const KEY = 'paltest.progress.v1';
 
@@ -17,7 +19,7 @@ function load(): Promise<void> {
     .then((raw) => {
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Progress>;
-        state = { answers: parsed.answers ?? {}, exams: parsed.exams ?? [] };
+        state = { ...parsed, answers: parsed.answers ?? {}, exams: parsed.exams ?? [] };
       }
     })
     .catch(() => {
@@ -40,6 +42,8 @@ export function resetProgress(): void {
   state = emptyProgress();
   emit();
   AsyncStorage.removeItem(KEY).catch(() => {});
+  // An unfinished exam is progress too.
+  clearAllSessions();
 }
 
 const subscribe = (l: () => void) => {
