@@ -23,6 +23,12 @@ export type AnswerRecord = {
   streak: number;
   /** ISO day (YYYY-MM-DD) the question is next due for review, or null once learned. */
   due: string | null;
+  /**
+   * Whether the latest real answer was right. Topic scores use this, not `streak`: flashcard "Again" resets the streak
+   * to restart review spacing, and must not turn a right answer into a wrong one. Missing in progress saved before it
+   * existed, where `streak > 0` stands in.
+   */
+  last?: boolean;
 };
 
 export type ExamRecord = { course: Course; date: string; correct: number; total: number };
@@ -175,7 +181,7 @@ export function recordAnswer(progress: Progress, questionId: string, wasCorrect:
     ...progress,
     answers: {
       ...progress.answers,
-      [questionId]: { seen: prev.seen + 1, correct: prev.correct + (wasCorrect ? 1 : 0), streak, due },
+      [questionId]: { seen: prev.seen + 1, correct: prev.correct + (wasCorrect ? 1 : 0), streak, due, last: wasCorrect },
     },
   };
 }
@@ -228,7 +234,7 @@ export function topicStats(questions: readonly Question[], progress: Progress, c
       const a = progress.answers[q.id];
       if (a?.seen) {
         answered += 1;
-        if (a.streak > 0) right += 1;
+        if (a.last ?? a.streak > 0) right += 1;
         seen += a.seen;
         correct += a.correct;
       }
