@@ -32,7 +32,7 @@ type Builtin = { name: string; line: string; color: string; months: number[]; so
 const BUILTIN: Record<AppId, Builtin> = {
   huntable: {
     name: 'Huntable',
-    line: 'Can I hunt here today? Seasons by zone for BC and Nova Scotia.',
+    line: 'Can I hunt here today? Seasons by zone for BC, Alberta, Nova Scotia and New Brunswick.',
     color: '#7A4A1C',
     months: [9, 10, 11],
     soon: false,
@@ -42,7 +42,7 @@ const BUILTIN: Record<AppId, Builtin> = {
   },
   fishable: {
     name: 'Fishable',
-    line: 'Can I fish here, right now? BC freshwater rules by lake and river.',
+    line: 'Can I fish here, right now? Freshwater rules by lake and river in BC and Ontario.',
     color: '#1F5F8B',
     months: [4, 5, 6, 7, 8, 9, 10],
     soon: false,
@@ -52,7 +52,7 @@ const BUILTIN: Record<AppId, Builtin> = {
   },
   campable: {
     name: 'Campable',
-    line: 'Can I camp here, and can I have a campfire? BC rec sites and fire bans.',
+    line: 'Can I camp here, and can I have a campfire? Campsites and fire bans in BC, Alberta and Ontario.',
     color: '#2F5D3A',
     months: [5, 6, 7, 8, 9],
     soon: false,
