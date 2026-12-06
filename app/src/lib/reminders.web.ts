@@ -8,3 +8,9 @@ export async function scheduleWaitReminders(_submittedOn: string, _typicalDays: 
 }
 
 export async function cancelWaitReminders(_ids: readonly string[]): Promise<void> {}
+
+export function reminderDays(_typicalDays: number | null): number[] {
+  return [];
+}
+
+export function useReminderTaps(): void {}
