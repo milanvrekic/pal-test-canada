@@ -27,6 +27,6 @@ Every province requires hunter education for new hunters, but the course and the
 
 ## While you wait for your licence
 
-Hunter education doesn't depend on your PAL arriving. Many people do both at the same time, so they are ready to hunt the season their licence comes. Once you are licensed, Huntable shows what is open in your zone in BC, Alberta, Nova Scotia and New Brunswick.
+Hunter education doesn't depend on your PAL arriving. Many people do both at the same time, so they are ready to hunt the season their licence comes. Once you are licensed, Huntable shows what is open in your zone in BC, Alberta, Ontario, Nova Scotia and New Brunswick.
 
 Sources: Government of British Columbia, resident hunting and initiation licence pages; BC Wildlife Federation, CORE program; Government of Nova Scotia, requirements to hunt and hunter education FAQs.

@@ -32,7 +32,7 @@ type Builtin = { name: string; line: string; color: string; months: number[]; so
 const BUILTIN: Record<AppId, Builtin> = {
   huntable: {
     name: 'Huntable',
-    line: 'Can I hunt here today? Seasons by zone for BC, Alberta, Nova Scotia and New Brunswick.',
+    line: 'Can I hunt here today? Seasons in BC, Alberta, Ontario, Nova Scotia and New Brunswick.',
     color: '#7A4A1C',
     months: [9, 10, 11],
     soon: false,
@@ -42,7 +42,7 @@ const BUILTIN: Record<AppId, Builtin> = {
   },
   fishable: {
     name: 'Fishable',
-    line: 'Can I fish here, right now? Freshwater rules by lake and river in BC and Ontario.',
+    line: 'Can I fish here, right now? Lake and river rules in BC, Alberta, Ontario and Saskatchewan.',
     color: '#1F5F8B',
     months: [4, 5, 6, 7, 8, 9, 10],
     soon: false,
@@ -52,7 +52,7 @@ const BUILTIN: Record<AppId, Builtin> = {
   },
   campable: {
     name: 'Campable',
-    line: 'Can I camp here, and can I have a campfire? Campsites and fire bans in BC, Alberta and Ontario.',
+    line: 'Can I camp here tonight, with a fire? Campsites and fire bans in BC, Alberta and Ontario.',
     color: '#2F5D3A',
     months: [5, 6, 7, 8, 9],
     soon: false,
@@ -162,8 +162,9 @@ function load(): Promise<PromoItem[] | null> {
 /** Apps that cover (or will soon cover) each province, most relevant first. Provinces not listed keep the default cards. */
 export const APPS_BY_PROVINCE: Record<string, AppId[]> = {
   BC: ['huntable', 'fishable', 'campable', 'shootable'],
-  AB: ['shootable', 'huntable', 'campable'],
-  ON: ['fishable', 'campable'],
+  AB: ['shootable', 'huntable', 'fishable', 'campable'],
+  ON: ['huntable', 'fishable', 'campable'],
+  SK: ['fishable'],
   NS: ['huntable'],
   NB: ['huntable'],
 };

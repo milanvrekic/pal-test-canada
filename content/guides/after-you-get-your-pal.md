@@ -30,7 +30,7 @@ A PAL lets you own firearms. It doesn't let you hunt. Every province has its own
 
 - In BC that means CORE hunter education, a free Fish and Wildlife ID (FWID), a hunting licence and, for big game, species licences. Our [BC hunting licence guide](/guides/how-to-get-a-hunting-licence-in-bc) walks through each step.
 - Ducks and geese also need a federal Migratory Game Bird Hunting Permit.
-- Seasons and closures change by zone and by species. Huntable shows what's open where you are in BC, Alberta, Nova Scotia and New Brunswick.
+- Seasons and closures change by zone and by species. Huntable shows what's open where you are in BC, Alberta, Ontario, Nova Scotia and New Brunswick.
 - Camping on a hunting trip? Campable shows BC recreation sites and whether campfires are allowed.
 
 ## 5. Fishing uses the same ID
