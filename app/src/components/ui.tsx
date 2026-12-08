@@ -134,6 +134,7 @@ const FOOTER_GROUPS: { title: string; links: { href: Href; label: string }[] }[]
       { href: '/practical', label: 'Practical test trainer' },
       { href: '/flashcards', label: 'Flashcards' },
       { href: '/rules', label: 'Storage and transport rules' },
+      { href: '/study-guide', label: 'Free study guide' },
     ],
   },
   {

@@ -7,13 +7,13 @@ import { Spacing } from '@/constants/theme';
 import { SUPPORT_EMAIL } from '@/lib/content';
 import { page } from '@/lib/seo';
 
-export const PRIVACY_UPDATED = '2026-11-27';
+export const PRIVACY_UPDATED = '2026-12-08';
 export { SUPPORT_EMAIL };
 
 export function generateMetadata(): Metadata {
   return page('/privacy', {
     title: 'Privacy policy | PAL Test Canada',
-    description: 'PAL Test Canada has no accounts and keeps your progress on your device. What the app stores, what it sends, and how to reach us.',
+    description: 'PAL Test Canada has no accounts and keeps your progress on your device. What the app stores, what it sends, the optional study guide emails, and how to reach us.',
   });
 }
 
@@ -21,7 +21,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: 'The short version',
     p: [
-      'PAL Test Canada (the website paltest.ca and the iOS and Android apps) has no accounts, no ads and no tracking across apps or websites. We do not collect your name, email address, location or contacts. The one exception is your province, and only if you choose to send us your wait time (see below).',
+      'PAL Test Canada (the website paltest.ca and the iOS and Android apps) has no accounts, no ads and no tracking across apps or websites. We do not collect your name, location or contacts. The apps never ask for your email address. On the website you can choose to give us your email address for the free study guide (see below); nothing else on the site needs it. Your province is sent only if you choose to send us your wait time (see below).',
     ],
   },
   {
@@ -45,6 +45,14 @@ const SECTIONS: { h: string; p: string[] }[] = [
     ],
   },
   {
+    h: 'Study guide emails (website only)',
+    p: [
+      'On paltest.ca you can ask for the free study guide by entering your email address and ticking a box that is never ticked for you. Nothing else on the website needs an email, and the iOS and Android apps never ask for one.',
+      'We keep your email address, the time you signed up, the page you signed up on and the wording you agreed to, as a record of your consent. The form is handled by our hosting provider, Netlify, which stores the submission for us. If we later move our list to an email service, it will hold the same details only to send our emails.',
+      'We use your email address only to send study tips and news about PAL Test Canada and our other outdoor apps (Huntable, Shootable, Fishable and Campable). We never sell or share it. Following Canada\'s Anti-Spam Legislation, every email says who it is from and has an unsubscribe link that works right away (within 10 business days at the latest). To unsubscribe or have your email address deleted, use that link or write to us at the address below.',
+    ],
+  },
+  {
     h: 'Links to other websites',
     p: [
       'Course providers, the RCMP Canadian Firearms Program and other sites we link to have their own privacy policies. We do not share anything with them.',
@@ -52,7 +60,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   },
   {
     h: 'Children',
-    p: ['The Canadian Firearms Safety Course can be taken from age 12. The app collects no personal information from anyone, including minors.'],
+    p: ['The Canadian Firearms Safety Course can be taken from age 12. The apps collect no personal information from anyone, including minors. The study guide signup on the website is optional, like everything else that asks for information.'],
   },
   {
     h: 'Changes and contact',

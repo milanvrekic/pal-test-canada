@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!--
+  Netlify Forms reads this file at deploy time to register the "study-guide" form. The website's signup
+  (app/src/components/study-guide-signup.tsx) posts to /forms.html with the same field names. Keep the two in step:
+  a field missing here is dropped by Netlify. Never linked, not in the sitemap, and noindex.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Forms</title>
+  </head>
+  <body>
+    <form name="study-guide" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
+      <input type="email" name="email" />
+      <input type="checkbox" name="consent" value="yes" />
+      <input type="text" name="consent_text" />
+      <input type="text" name="consent_version" />
+      <input type="text" name="source" />
+      <input type="text" name="company" />
+    </form>
+  </body>
+</html>
