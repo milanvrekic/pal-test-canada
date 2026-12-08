@@ -26,7 +26,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { sendWaitReport } from '@/lib/analytics';
 import { contentBuiltAt, waitRows } from '@/lib/content';
 import { useProvince } from '@/lib/province';
-import { cancelWaitReminders, remindersSupported, scheduleWaitReminders } from '@/lib/reminders';
+import { cancelWaitReminders, reminderDays, remindersSupported, scheduleWaitReminders } from '@/lib/reminders';
 import { type Tracker as TrackerState, updateTracker, useTracker } from '@/lib/tracker';
 
 const SCALE_DAYS = 180;
@@ -298,11 +298,20 @@ export function Tracker({ national }: { national: WaitSummary | null }) {
   );
 }
 
+/** "day 28, day 41 and day 55" */
+function dayList(days: readonly number[]): string {
+  const parts = days.map((d) => `day ${d}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : (parts[0] ?? '');
+}
+
 const stopReminders = (t: TrackerState) => {
   if (t.reminders?.ids.length) void cancelWaitReminders(t.reminders.ids);
 };
 
-/** Native apps: a reminder on day 28 and on the day the typical reported wait is reached. Local notifications only. */
+/**
+ * Native apps: a reminder on day 28, on the day the typical reported wait is reached, and a check-in two weeks later
+ * asking whether the licence arrived. Local notifications only.
+ */
 function Reminders({ tracker, typicalDays }: { tracker: TrackerState; typicalDays: number | null }) {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -311,7 +320,7 @@ function Reminders({ tracker, typicalDays }: { tracker: TrackerState; typicalDay
     return (
       <View style={{ gap: Spacing.one }}>
         <ThemedText type="small" themeColor="textSecondary">
-          Reminders are on for day {on.days.join(' and day ')}.
+          Reminders are on for {dayList(on.days)}.
         </ThemedText>
         <Pressable
           accessibilityRole="button"
@@ -340,7 +349,10 @@ function Reminders({ tracker, typicalDays }: { tracker: TrackerState; typicalDay
   };
   return (
     <View style={{ gap: Spacing.one }}>
-      <Button variant="secondary" label={`Remind me on day ${MINIMUM_WAIT_DAYS}${later ? ` and day ${later}` : ''}`} onPress={() => void turnOn()} disabled={busy} />
+      <Button variant="secondary" label="Remind me while I wait" onPress={() => void turnOn()} disabled={busy} />
+      <ThemedText type="small" themeColor="textSecondary">
+        On {dayList(reminderDays(later))}, the last one to ask whether your licence has arrived.
+      </ThemedText>
       {note ? (
         <ThemedText type="small" themeColor="textSecondary">
           {note}

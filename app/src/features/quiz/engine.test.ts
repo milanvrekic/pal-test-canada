@@ -134,7 +134,24 @@ test('flashcard "Again" schedules a review without counting as an answer', () =>
   assert.equal(s.accuracy, null);
   // An answered question keeps its counts when it is marked again.
   const q = markForReview(recordAnswer(emptyProgress(), 'cfsc-2', true, '2026-01-01'), 'cfsc-2', '2026-01-01');
-  assert.deepEqual(q.answers['cfsc-2'], { seen: 1, correct: 1, streak: 0, due: '2026-01-02' });
+  assert.deepEqual(q.answers['cfsc-2'], { seen: 1, correct: 1, streak: 0, due: '2026-01-02', last: true });
+});
+
+test('flashcard "Again" on a question answered right does not lower its topic score', () => {
+  const topic = 'storage-transport-display';
+  const ids = bank.filter((q) => q.course === 'cfsc' && topicGroup(q.topic) === topic).slice(0, 3).map((q) => q.id);
+  let p = emptyProgress();
+  for (const id of ids) p = recordAnswer(p, id, true, '2026-01-01');
+  for (const id of ids) p = markForReview(p, id, '2026-01-02');
+  const s = topicStats(bank, p, 'cfsc').find((t) => t.topic === topic)!;
+  assert.equal(s.right, 3);
+  assert.equal(s.accuracy, 1);
+  assert.equal(weakTopics(topicStats(bank, p, 'cfsc')).some((t) => t.topic === topic), false);
+  // A wrong answer still counts as wrong, and a later right one as right.
+  p = recordAnswer(p, ids[0], false, '2026-01-03');
+  assert.equal(topicStats(bank, p, 'cfsc').find((t) => t.topic === topic)!.right, 2);
+  p = recordAnswer(p, ids[0], true, '2026-01-04');
+  assert.equal(topicStats(bank, p, 'cfsc').find((t) => t.topic === topic)!.right, 3);
 });
 
 test('thin topics share a practice group', () => {

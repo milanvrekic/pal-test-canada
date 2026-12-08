@@ -3,6 +3,7 @@ import { Platform, useWindowDimensions } from 'react-native';
 
 import { TabIcons } from '@/components/tab-icons';
 import { useTheme } from '@/hooks/use-theme';
+import { useReminderTaps } from '@/lib/reminders';
 
 // The native apps' five tabs. Every other page is a stack screen in the root layout and opens on top with Back.
 // The website keeps its top navigation: here the group renders its page directly. EXPO_PUBLIC_APP_LAYOUT=1 shows the
@@ -21,6 +22,8 @@ function useSideTabs() {
 
 export default function TabsLayout() {
   const theme = useTheme();
+  // A tapped licence-tracker reminder opens the tracker. Here, not in the root layout, so navigation is mounted first.
+  useReminderTaps();
   const side = useSideTabs();
   if (!appLayout) return <Slot />;
   return (

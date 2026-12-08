@@ -12,7 +12,10 @@ on:
     paths: ['app/**', 'content/**', 'tools/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: android-build, cancel-in-progress: true }
+# One build per branch: a push replaces that branch's running build, but never cancels another branch's.
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04

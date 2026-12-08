@@ -28,6 +28,7 @@ import { track } from '@/lib/analytics';
 import { questions } from '@/lib/content';
 import { updateProgress, useProgress } from '@/lib/progress';
 import { reportProblem } from '@/lib/report';
+import { askForReviewAfterPass } from '@/lib/review';
 import { page } from '@/lib/seo';
 import { type SavedSession, clearSession, loadSession, saveSession } from '@/lib/session';
 
@@ -422,6 +423,11 @@ function Results({ heading, set, picks, mode, course, topic }: { heading: string
   const passed = score >= PASS_MARK;
   const missed = set.map((q, i) => ({ q, pick: picks[i] })).filter(({ q, pick }) => pick !== q.answer);
   const theme = useTheme();
+  // A passed full exam or mock is the happiest moment in the app: the one time we ask for a store rating.
+  const passedExam = passed && (mode === 'exam' || mode === 'mock');
+  useEffect(() => {
+    if (passedExam) askForReviewAfterPass();
+  }, [passedExam]);
   return (
     <Screen>
       <ResultsHead heading={heading} correct={correct} total={set.length} score={score} passed={passed} exam={mode === 'exam' || mode === 'mock'} />
