@@ -96,3 +96,11 @@ The correct answer was the longest option in 56 of 92 multiple-choice questions;
 | 2026-11-24 | Milan | Batch 4: the remaining 20 CRFSC questions and the 5 CFSC law questions | All approved as written; the 5 CFSC law-dependent questions confirmed against current law. Batch 4 is fully reviewed. |
 | 2026-11-27 | Claude, from the handbook PDF | Batch 5: 84 new questions (33 CFSC, 51 CRFSC) aimed at thin topics | Drafted from the 2014 handbook (PS99-2/2-1-2014). Each cites a printed page, and an automated check confirmed the fact the answer rests on appears on that page for all 84. Wrong options lengthened so the correct answer is the longest in 13 of 84 (chance is about 21). 14 questions need a law check. Awaiting instructor review. |
 | 2026-11-27 | Milan | Batch 5: all 84 questions (33 CFSC, 51 CRFSC) | All approved as written, including a check of the 14 law-dependent questions against current law. Batch 5 is fully approved. |
+
+## 2026-12-08: Study guide photos
+
+- 3 correct-handling photos for the study guide (`app/assets/images/scenes/`), AI-generated (ElevenLabs: Gemini 3 Pro Image; the bench scene with GPT Image) and picked by Milan after checking each for handling mistakes. An earlier bench version with a finger inside the trigger guard was rejected.
+  - bench: bolt open, muzzle downrange, index finger straight along the stock outside the guard (p. 21).
+  - passing: over-and-under broken open, barrels to the ground (p. 21).
+  - storage: padlocked cabinet, ammunition locked separately (p. 199).
+- Captions reuse reviewed explanations (cfsc-acts-003, spot-pass-closed, cfsc-storage-002).

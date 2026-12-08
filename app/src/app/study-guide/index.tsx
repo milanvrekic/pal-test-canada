@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { GuideFact, TINTS } from '@/components/guide-fact';
 import { Mnemonic } from '@/components/mnemonic';
+import { ScenePhoto } from '@/components/scene-photo';
 import { StudyGuideSignup } from '@/components/study-guide-signup';
 import { TopicIcon } from '@/components/topic-icon';
 import { ThemedText } from '@/components/themed-text';
@@ -10,7 +11,7 @@ import { APP_LAYOUT, Button, Card, Col, Eyebrow, Screen, Split } from '@/compone
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { page } from '@/lib/seo';
-import { GUIDE_COURSES, guideSections, guideStats, sampleFacts } from '@/lib/study-guide';
+import { GUIDE_COURSES, SCENES, guideSections, guideStats, sampleFacts } from '@/lib/study-guide';
 
 export function generateMetadata(): Metadata {
   return page('/study-guide', {
@@ -86,6 +87,23 @@ export default function StudyGuideLanding() {
           )}
         </Col>
       </Split>
+
+      <View style={{ gap: Spacing.three, marginTop: Spacing.four }}>
+        <View style={{ gap: Spacing.one }}>
+          <Eyebrow>See it done right</Eyebrow>
+          <ThemedText type="title" accessibilityRole="header">
+            What safe handling looks like
+          </ThemedText>
+          <ThemedText themeColor="textSecondary">The guide pairs key rules with photos of them done correctly, each with its handbook page.</ThemedText>
+        </View>
+        <Split>
+          {SCENES.map((s) => (
+            <Col key={s.id} basis={260}>
+              <ScenePhoto scene={s} />
+            </Col>
+          ))}
+        </Split>
+      </View>
 
       <View style={{ gap: Spacing.three, marginTop: Spacing.four }}>
         <View style={{ gap: Spacing.one }}>

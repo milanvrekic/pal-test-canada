@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GuideFact, TINTS } from '@/components/guide-fact';
 import { HandoffCards } from '@/components/handoff-cards';
 import { Mnemonic, hasMnemonic } from '@/components/mnemonic';
+import { ScenePhoto } from '@/components/scene-photo';
 import { TopicIcon } from '@/components/topic-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Eyebrow, Screen } from '@/components/ui';
@@ -11,7 +12,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { contentVersion } from '@/lib/content';
 import { page } from '@/lib/seo';
-import { GUIDE_COURSES, guideSections, guideStats } from '@/lib/study-guide';
+import { GUIDE_COURSES, guideSections, guideStats, sceneFor } from '@/lib/study-guide';
 
 export function generateMetadata(): Metadata {
   return page('/study-guide/read', {
@@ -101,6 +102,7 @@ export default function StudyGuide() {
                 </View>
               </View>
               {hasMnemonic(s.topic) ? <Mnemonic id={s.topic} tint={theme[TINTS[i % TINTS.length]]} /> : null}
+              {sceneFor(s.topic) ? <ScenePhoto scene={sceneFor(s.topic)!} /> : null}
               {s.facts.map((q, j) => (
                 <GuideFact key={q.id} q={q} n={j + 1} />
               ))}
