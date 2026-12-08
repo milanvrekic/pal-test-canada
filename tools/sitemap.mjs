@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Writes dist/sitemap.xml from the exported HTML pages, after `expo export`. Skips templates ([slug].html),
-// Expo's own pages (_sitemap, +not-found) and pages not meant for search (/quiz).
+// Expo's own pages (_sitemap, +not-found) and pages not meant for search (/quiz, the Netlify form file, the study guide itself).
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const SITE_URL = 'https://paltest.ca'; // keep in step with SITE_URL in app/src/lib/content.ts
 const dist = process.argv[2] ?? 'dist';
-const skip = (p) => /(^|\/)(\[|_|\+|\()/.test(p) || p === 'quiz.html' || p === 'more.html' || p === '404.html' || p.endsWith('/404.html');
+const skip = (p) => /(^|\/)(\[|_|\+|\()/.test(p) || p === 'quiz.html' || p === 'forms.html' || p === 'study-guide/read.html' || p === 'more.html' || p === '404.html' || p.endsWith('/404.html');
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {

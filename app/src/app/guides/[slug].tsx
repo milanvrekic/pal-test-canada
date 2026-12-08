@@ -7,6 +7,7 @@ import { page } from '@/lib/seo';
 import { HandoffCards } from '@/components/handoff-cards';
 import { Markdown } from '@/components/markdown';
 import { NextSteps } from '@/components/next-steps';
+import { StudyGuideSignup } from '@/components/study-guide-signup';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Notice, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -65,6 +66,7 @@ export default function GuidePage() {
         <ThemedText themeColor="textSecondary">Practice questions written from the handbook, with the page for every answer.</ThemedText>
         <Button variant="signal" label="Start practising" href="/" />
       </Card>
+      <StudyGuideSignup source={`guide_${guide.slug}`} />
       <HandoffCards
         placement="guide"
         title={HUNTING.includes(guide.slug) ? 'Plan your first hunt' : 'After your course'}
