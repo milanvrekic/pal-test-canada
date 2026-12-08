@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -71,8 +72,8 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
       <View style={{ gap: Spacing.one }}>
         <ThemedText type="heading">{title}</ThemedText>
         <ThemedText themeColor="textSecondary">
-          Every key fact from our CFSC and CRFSC questions, by topic, with the handbook page for each. Read it on screen or
-          print it. Optional: every practice test on this site stays free with no email.
+          Every key fact for the CFSC and CRFSC, by topic, each cited to its handbook page. Read it on screen or print it.
+          Optional: practice tests never need an email.
         </ThemedText>
       </View>
       <TextInput
@@ -117,15 +118,24 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
       <View style={{ alignSelf: 'flex-start' }}>
         <Button variant="signal" label={state === 'sending' ? 'Sending…' : 'Get the guide'} onPress={() => void send()} disabled={state === 'sending'} />
       </View>
-      <ThemedText type="small" themeColor="textSecondary">
-        From 10ten Studio, milan@10tenStudio.com. We never share or sell your email. See our privacy policy at paltest.ca/privacy.
-      </ThemedText>
+      <View style={[styles.fine, { borderTopColor: theme.border }]}>
+        <ThemedText type="small" themeColor="textSecondary">
+          Free. We never share or sell your email, and every email has an unsubscribe link. Sent by 10ten Studio, the
+          makers of PAL Test Canada (milan@10tenStudio.com).{' '}
+          <Link href="/privacy">
+            <ThemedText type="smallBold" themeColor="accent">
+              Privacy policy
+            </ThemedText>
+          </Link>
+        </ThemedText>
+      </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: RadiusControl, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 16 },
+  fine: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.three },
   honeypot: { position: 'absolute', left: -10000, width: 1, height: 1, opacity: 0 },
   consentRow: { flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
