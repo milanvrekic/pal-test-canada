@@ -2,7 +2,9 @@ import type { Metadata } from 'expo-router/server';
 import { StyleSheet, View } from 'react-native';
 
 import { GuideFact, TINTS } from '@/components/guide-fact';
+import { Mnemonic } from '@/components/mnemonic';
 import { StudyGuideSignup } from '@/components/study-guide-signup';
+import { TopicIcon } from '@/components/topic-icon';
 import { ThemedText } from '@/components/themed-text';
 import { APP_LAYOUT, Button, Card, Col, Eyebrow, Screen, Split } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -91,8 +93,16 @@ export default function StudyGuideLanding() {
           <ThemedText type="title" accessibilityRole="header">
             What a page looks like
           </ThemedText>
-          <ThemedText themeColor="textSecondary">Two real entries from the first topic, as they appear in the guide.</ThemedText>
+          <ThemedText themeColor="textSecondary">The two checks every course starts with, and two real entries as they appear in the guide.</ThemedText>
         </View>
+        <Split>
+          <Col>
+            <Mnemonic id="vital-four-acts" tint={theme.tintBlue} layout="list" />
+          </Col>
+          <Col>
+            <Mnemonic id="prove" tint={theme.tintGreen} layout="list" />
+          </Col>
+        </Split>
         <Card style={{ gap: Spacing.two }}>
           <ThemedText type="subheading">The Vital Four ACTS and PROVE</ThemedText>
           {sampleFacts.map((q, i) => (
@@ -118,11 +128,17 @@ export default function StudyGuideLanding() {
                     {c.name}
                   </ThemedText>
                 </View>
-                <View style={styles.chips}>
+                <View style={styles.tiles}>
                   {guideSections(c.id).map((s, i) => (
-                    <View key={s.id} style={[styles.chip, { backgroundColor: theme[TINTS[i % TINTS.length]] }]}>
-                      <ThemedText type="small">
-                        {s.label} <ThemedText type="small" themeColor="textSecondary">{s.facts.length}</ThemedText>
+                    <View key={s.id} style={styles.tileRow}>
+                      <View style={[styles.tile, { backgroundColor: theme[TINTS[i % TINTS.length]] }]}>
+                        <TopicIcon topic={s.topic} size={20} color={theme.text} />
+                      </View>
+                      <ThemedText type="small" style={{ flex: 1 }}>
+                        {s.label}
+                      </ThemedText>
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {s.facts.length}
                       </ThemedText>
                     </View>
                   ))}
@@ -148,6 +164,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: Spacing.three, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: Spacing.three },
   trustRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start' },
   check: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.four, rowGap: Spacing.two },
+  tileRow: { flexBasis: 200, flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  tile: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

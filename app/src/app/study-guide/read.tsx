@@ -3,6 +3,8 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { GuideFact, TINTS } from '@/components/guide-fact';
 import { HandoffCards } from '@/components/handoff-cards';
+import { Mnemonic, hasMnemonic } from '@/components/mnemonic';
+import { TopicIcon } from '@/components/topic-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Eyebrow, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -64,6 +66,7 @@ export default function StudyGuide() {
             <View style={styles.chips}>
               {guideSections(c.id).map((s, i) => (
                 <Pressable key={s.id} accessibilityRole="link" onPress={() => jump(s.id)} style={[styles.chip, { backgroundColor: theme[TINTS[i % TINTS.length]] }]}>
+                  <TopicIcon topic={s.topic} size={16} color={theme.text} />
                   <ThemedText type="small">
                     {s.label} <ThemedText type="small" themeColor="textSecondary">{s.facts.length}</ThemedText>
                   </ThemedText>
@@ -86,17 +89,18 @@ export default function StudyGuide() {
             <Card key={s.id} nativeID={s.id} style={{ gap: Spacing.two }}>
               <View style={styles.topicHead}>
                 <View style={[styles.topicNum, { backgroundColor: theme[TINTS[i % TINTS.length]] }]}>
-                  <ThemedText type="statSmall">{i + 1}</ThemedText>
+                  <TopicIcon topic={s.topic} size={22} color={theme.text} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <ThemedText type="subheading" accessibilityRole="header">
                     {s.label}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
-                    {s.facts.length} {s.facts.length === 1 ? 'fact' : 'facts'}
+                    Topic {i + 1} · {s.facts.length} {s.facts.length === 1 ? 'fact' : 'facts'}
                   </ThemedText>
                 </View>
               </View>
+              {hasMnemonic(s.topic) ? <Mnemonic id={s.topic} tint={theme[TINTS[i % TINTS.length]]} /> : null}
               {s.facts.map((q, j) => (
                 <GuideFact key={q.id} q={q} n={j + 1} />
               ))}
@@ -126,7 +130,7 @@ export default function StudyGuide() {
 const styles = StyleSheet.create({
   howTo: { gap: Spacing.two, boxShadow: 'none' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 6 },
   topicHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, marginBottom: Spacing.one },
   topicNum: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

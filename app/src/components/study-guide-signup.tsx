@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { GuideMockup } from '@/components/guide-mockup';
 import { ThemedText } from '@/components/themed-text';
 import { APP_LAYOUT, Button, Card } from '@/components/ui';
 import { RadiusControl, Spacing } from '@/constants/theme';
@@ -24,7 +25,7 @@ const remembered = () => {
  * Never blocks practice: it sits beside the content, and nothing else on the site needs an email.
  * The consent box starts unticked and must be ticked to sign up (CASL express consent).
  */
-export function StudyGuideSignup({ source, title = 'Get the free PAL study guide' }: { source: string; title?: string }) {
+export function StudyGuideSignup({ source, title = 'Get the free PAL study guide', mockup = true }: { source: string; title?: string; mockup?: boolean }) {
   const theme = useTheme();
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
@@ -69,6 +70,7 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
 
   return (
     <Card style={{ gap: Spacing.three }}>
+      {mockup ? <GuideMockup /> : null}
       <View style={{ gap: Spacing.one }}>
         <ThemedText type="heading">{title}</ThemedText>
         <ThemedText themeColor="textSecondary">
