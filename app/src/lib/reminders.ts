@@ -42,6 +42,11 @@ export function reminderDays(typicalDays: number | null): number[] {
   return [MINIMUM_DAY, ...(later ? [later] : []), (later ?? MINIMUM_DAY) + CHECK_IN_AFTER];
 }
 
+/** The reminder days still ahead for an application sent on `submittedOn` (days already past are skipped). */
+export function upcomingReminderDays(submittedOn: string, typicalDays: number | null): number[] {
+  return reminderDays(typicalDays).filter((day) => at(submittedOn, day).getTime() > Date.now());
+}
+
 /**
  * Three reminders: the day the 28-day minimum ends, the day the typical reported wait is reached (when known and later
  * than day 28), and a check-in two weeks after that asking whether the licence has arrived, so it can be marked in the
@@ -94,7 +99,7 @@ export async function cancelWaitReminders(ids: readonly string[]): Promise<void>
   await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => {})));
 }
 
-/** Opens the tracker when someone taps a reminder (also when the tap launched the app). Mount once, in the root layout. */
+/** Opens the tracker when someone taps a reminder (also when the tap launched the app). Mount once, in the tabs layout. */
 export function useReminderTaps(): void {
   const router = useRouter();
   const response = Notifications.useLastNotificationResponse();

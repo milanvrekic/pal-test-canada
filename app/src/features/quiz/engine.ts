@@ -192,7 +192,12 @@ export function recordAnswer(progress: Progress, questionId: string, wasCorrect:
  */
 export function markForReview(progress: Progress, questionId: string, day: string): Progress {
   const prev = progress.answers[questionId] ?? { seen: 0, correct: 0, streak: 0, due: null };
-  return { ...progress, answers: { ...progress.answers, [questionId]: { ...prev, streak: 0, due: addDays(day, REVIEW_INTERVALS[0]) } } };
+  // Resetting the streak restarts review spacing. Keep whether the latest real answer was right: progress saved before
+  // `last` existed only has the streak to tell, so read it before it is reset.
+  const last = prev.last ?? (prev.seen ? prev.streak > 0 : undefined);
+  const next: AnswerRecord = { ...prev, streak: 0, due: addDays(day, REVIEW_INTERVALS[0]) };
+  if (last !== undefined) next.last = last;
+  return { ...progress, answers: { ...progress.answers, [questionId]: next } };
 }
 
 export function recordExam(progress: Progress, exam: ExamRecord): Progress {

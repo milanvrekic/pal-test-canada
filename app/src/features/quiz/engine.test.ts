@@ -154,6 +154,19 @@ test('flashcard "Again" on a question answered right does not lower its topic sc
   assert.equal(topicStats(bank, p, 'cfsc').find((t) => t.topic === topic)!.right, 3);
 });
 
+test('flashcard "Again" keeps a right answer saved before `last` existed', () => {
+  const topic = 'storage-transport-display';
+  const ids = bank.filter((q) => q.course === 'cfsc' && topicGroup(q.topic) === topic).slice(0, 3).map((q) => q.id);
+  // Progress from an older version: a right answer shows only as a streak, with no `last`.
+  let p = emptyProgress();
+  for (const id of ids) p = { ...p, answers: { ...p.answers, [id]: { seen: 1, correct: 1, streak: 1, due: '2026-01-02' } } };
+  for (const id of ids) p = markForReview(p, id, '2026-01-02');
+  assert.equal(p.answers[ids[0]].last, true);
+  assert.equal(topicStats(bank, p, 'cfsc').find((t) => t.topic === topic)!.right, 3);
+  // A never-answered card marked "Again" stays unanswered.
+  assert.equal(markForReview(emptyProgress(), ids[0], '2026-01-02').answers[ids[0]].last, undefined);
+});
+
 test('thin topics share a practice group', () => {
   const qs = make(6, 'cfsc', ['storage', 'transport', 'display']);
   assert.deepEqual(topicsFor(qs, 'cfsc'), ['storage-transport-display']);

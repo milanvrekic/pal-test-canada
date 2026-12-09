@@ -6,7 +6,7 @@ import { NextSteps } from '@/components/next-steps';
 import { ProvincePicker } from '@/components/province-picker';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Notice } from '@/components/ui';
-import { RadiusControl, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { addDays, today } from '@/features/quiz/engine';
 import {
   MINIMUM_WAIT_DAYS,
@@ -26,7 +26,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { sendWaitReport } from '@/lib/analytics';
 import { contentBuiltAt, waitRows } from '@/lib/content';
 import { useProvince } from '@/lib/province';
-import { cancelWaitReminders, reminderDays, remindersSupported, scheduleWaitReminders } from '@/lib/reminders';
+import { cancelWaitReminders, remindersSupported, scheduleWaitReminders, upcomingReminderDays } from '@/lib/reminders';
 import { type Tracker as TrackerState, updateTracker, useTracker } from '@/lib/tracker';
 
 const SCALE_DAYS = 180;
@@ -337,6 +337,9 @@ function Reminders({ tracker, typicalDays }: { tracker: TrackerState; typicalDay
     );
   }
   const later = typicalDays && typicalDays > MINIMUM_WAIT_DAYS ? typicalDays : null;
+  // Only the days still ahead; once they have all passed there is nothing to offer.
+  const upcoming = tracker.submittedOn ? upcomingReminderDays(tracker.submittedOn, later) : [];
+  if (!upcoming.length) return null;
   const turnOn = async () => {
     if (!tracker.submittedOn || busy) return;
     setBusy(true);
@@ -351,7 +354,7 @@ function Reminders({ tracker, typicalDays }: { tracker: TrackerState; typicalDay
     <View style={{ gap: Spacing.one }}>
       <Button variant="secondary" label="Remind me while I wait" onPress={() => void turnOn()} disabled={busy} />
       <ThemedText type="small" themeColor="textSecondary">
-        On {dayList(reminderDays(later))}, the last one to ask whether your licence has arrived.
+        {upcoming.length > 1 ? `On ${dayList(upcoming)}, the last one to ask whether your licence has arrived.` : `On ${dayList(upcoming)}, to ask whether your licence has arrived.`}
       </ThemedText>
       {note ? (
         <ThemedText type="small" themeColor="textSecondary">

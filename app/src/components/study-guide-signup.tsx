@@ -99,6 +99,12 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
         accessibilityState={{ checked: consent }}
         aria-checked={consent}
         onPress={() => setConsent(!consent)}
+        // A checkbox ticks with Space as well as Enter; react-native-web only handles Space for buttons.
+        onKeyDown={(e) => {
+          if ((e.nativeEvent as { key?: string }).key !== ' ') return;
+          e.preventDefault();
+          setConsent((c) => !c);
+        }}
         style={styles.consentRow}>
         <View style={[styles.box, { borderColor: consent ? theme.accent : theme.borderStrong, backgroundColor: consent ? theme.accent : theme.backgroundElement }]}>
           {consent ? <ThemedText style={{ color: theme.onAccent, fontSize: 14, lineHeight: 16, fontWeight: '700' }}>✓</ThemedText> : null}
