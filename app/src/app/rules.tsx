@@ -6,7 +6,7 @@ import { sourceLine } from '@/components/answer';
 import { HandoffCards } from '@/components/handoff-cards';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Eyebrow, Screen } from '@/components/ui';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { CLASSES, type FirearmClass, RULES, SITUATIONS, type Situation } from '@/features/rules/rules';
 import { useTheme } from '@/hooks/use-theme';
 import { questions } from '@/lib/content';

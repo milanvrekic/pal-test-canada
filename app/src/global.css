@@ -27,3 +27,16 @@
 }
 html, body { background-color: #F1F4F7; -webkit-font-smoothing: antialiased; }
 @media (prefers-color-scheme: dark) { html, body { background-color: #18191A; } }
+
+/*
+ * Printing (the study guide's "Print or save as PDF", and any page). On screen the page scrolls inside a full-height
+ * box, so without this only the first screen is printed. Let every box grow to its content, and leave out the site's
+ * navigation, footer and buttons (marked data-print="hide").
+ */
+@media print {
+  html, body, #root { height: auto !important; overflow: visible !important; display: block !important; background: #fff !important; }
+  #root div { overflow: visible !important; }
+  [data-print='hide'] { display: none !important; }
+  [data-print='keep'] { break-inside: avoid; }
+  @page { margin: 14mm 12mm; }
+}

@@ -6,7 +6,7 @@ import { ReportLink, sourceLine } from '@/components/answer';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Col, Eyebrow, ProgressBar, Screen, Split } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { type Course, type Question, buildPractice, markForReview, today } from '@/features/quiz/engine';
+import { type Question, buildPractice, markForReview, today } from '@/features/quiz/engine';
 import { useTheme } from '@/hooks/use-theme';
 import { questions } from '@/lib/content';
 import { useCourse } from '@/lib/course';

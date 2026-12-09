@@ -13,4 +13,8 @@ export function reminderDays(_typicalDays: number | null): number[] {
   return [];
 }
 
+export function upcomingReminderDays(_submittedOn: string, _typicalDays: number | null): number[] {
+  return [];
+}
+
 export function useReminderTaps(): void {}

@@ -7,7 +7,7 @@ import { Mnemonic, hasMnemonic } from '@/components/mnemonic';
 import { ScenePhoto } from '@/components/scene-photo';
 import { TopicIcon } from '@/components/topic-icon';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Eyebrow, Screen } from '@/components/ui';
+import { Button, Card, Eyebrow, PRINT_HIDE, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { contentVersion } from '@/lib/content';
@@ -49,7 +49,7 @@ export default function StudyGuide() {
           course instructor and the handbook are the final word.
         </ThemedText>
         {web ? (
-          <View style={{ alignSelf: 'flex-start' }}>
+          <View dataSet={PRINT_HIDE} style={{ alignSelf: 'flex-start' }}>
             <Button variant="secondary" label="Print or save as PDF" onPress={() => window.print()} />
           </View>
         ) : null}
@@ -106,7 +106,7 @@ export default function StudyGuide() {
               {s.facts.map((q, j) => (
                 <GuideFact key={q.id} q={q} n={j + 1} />
               ))}
-              <View style={{ alignSelf: 'flex-start', marginTop: Spacing.two }}>
+              <View dataSet={PRINT_HIDE} style={{ alignSelf: 'flex-start', marginTop: Spacing.two }}>
                 <Button variant="secondary" label="Practise this topic" href={{ pathname: '/quiz', params: { course: c.id, mode: 'practice', topic: s.topic } }} />
               </View>
             </Card>
@@ -114,6 +114,7 @@ export default function StudyGuide() {
         </View>
       ))}
 
+      <View dataSet={PRINT_HIDE} style={{ gap: Spacing.four }}>
       <Card style={{ gap: Spacing.three, marginTop: Spacing.four }}>
         <ThemedText type="heading">Test yourself</ThemedText>
         <ThemedText themeColor="textSecondary">The same facts as practice questions, with a full practice exam.</ThemedText>
@@ -122,6 +123,7 @@ export default function StudyGuide() {
         </View>
       </Card>
       <HandoffCards placement="guide" title="After your course" order={['huntable', 'shootable']} more={['fishable', 'campable']} />
+      </View>
       <ThemedText type="small" themeColor="textSecondary">
         Content version {contentVersion}. Built from the PAL Test Canada question bank.
       </ThemedText>

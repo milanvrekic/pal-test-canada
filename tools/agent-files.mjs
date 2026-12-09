@@ -171,6 +171,7 @@ function llmsTxt() {
     `- [Storage and transport rules checker](${SITE}/rules)`,
     `- [Flashcards](${SITE}/flashcards)`,
     `- [PAL application checklist](${SITE}/apply)`,
+    `- [Free PAL study guide](${SITE}/study-guide): every key fact for the CFSC and CRFSC by topic, each cited to its handbook page, printable`,
     '',
     '## Optional',
     '',

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { PRINT_KEEP } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import type { Question } from '@/features/quiz/engine';
 import { useTheme } from '@/hooks/use-theme';
@@ -13,7 +14,7 @@ export function GuideFact({ q, n }: { q: Question; n: number }) {
   const theme = useTheme();
   const page = pageLabel(q);
   return (
-    <View style={[styles.fact, { borderTopColor: theme.border }]}>
+    <View dataSet={PRINT_KEEP} style={[styles.fact, { borderTopColor: theme.border }]}>
       <ThemedText type="smallBold" themeColor="textSecondary" style={styles.num}>
         {n}
       </ThemedText>

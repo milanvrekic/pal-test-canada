@@ -12,6 +12,26 @@ export const GUIDE_COURSES: { id: Course; short: string; name: string }[] = [
 
 const facts = questions.filter((q) => !q.draft);
 
+/**
+ * One topic order for both courses, so the CFSC and CRFSC sections read the same way: the safety checks first, then
+ * firearms and ammunition, handling, and the law. Topics not listed go last, alphabetically.
+ */
+const TOPIC_ORDER = [
+  'vital-four-acts',
+  'prove',
+  'actions',
+  'safeties',
+  'ammunition',
+  'misfires',
+  'handling',
+  'range-and-field',
+  'shooting-technique',
+  'muzzleloaders',
+  'parts-and-care',
+  'storage-transport-display',
+  'law-and-licensing',
+];
+
 export function guideSections(course: Course): GuideSection[] {
   const map = new Map<string, Question[]>();
   for (const q of facts) {
@@ -19,7 +39,10 @@ export function guideSections(course: Course): GuideSection[] {
     const t = topicGroup(q.topic);
     map.set(t, [...(map.get(t) ?? []), q]);
   }
-  return [...map].map(([topic, qs]) => ({ id: `${course}-${topic}`, course, topic, label: topicLabel(topic), facts: qs }));
+  const rank = (t: string) => (TOPIC_ORDER.indexOf(t) + 1 || TOPIC_ORDER.length + 1);
+  return [...map]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([topic, qs]) => ({ id: `${course}-${topic}`, course, topic, label: topicLabel(topic), facts: qs }));
 }
 
 export const guideStats = {

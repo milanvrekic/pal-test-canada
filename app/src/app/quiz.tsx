@@ -8,7 +8,7 @@ import { FeaturedHandoff, HandoffCards } from '@/components/handoff-cards';
 import { VerdictBar } from '@/components/verdict-bar';
 import { ThemedText } from '@/components/themed-text';
 import { APP_LAYOUT, Button, Card, Col, Eyebrow, Notice, ProgressBar, Ring, Screen, Split } from '@/components/ui';
-import { Radius, RadiusControl, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import {
   type Course,
   type Question,

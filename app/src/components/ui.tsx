@@ -30,6 +30,10 @@ type ScreenProps = {
 const native = Platform.OS !== 'web' || process.env.EXPO_PUBLIC_APP_LAYOUT === '1';
 /** True in the iOS and Android apps (and the web preview of them); false on the website. */
 export const APP_LAYOUT = native;
+
+/** Website print marks (see global.css @media print): left out of the printout, or kept whole on one page. */
+export const PRINT_HIDE = { print: 'hide' };
+export const PRINT_KEEP = { print: 'keep' };
 const TAB_ROOTS = ['/', '/practical', '/spot', '/wait-times', '/more'];
 
 /** The native apps' slim header: the logo on a tab's first screen, a Back button on every screen opened on top.
@@ -84,7 +88,7 @@ export function Screen({ children, width = 'reading', bottomBar, bottomTone, onB
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'left', 'right']}>
       {native ? <AppHeader onBack={onBack} /> : (
-      <View style={[styles.navBar, { borderBottomColor: theme.border, backgroundColor: `${theme.background}D9` }, Glass]}>
+      <View dataSet={PRINT_HIDE} style={[styles.navBar, { borderBottomColor: theme.border, backgroundColor: `${theme.background}D9` }, Glass]}>
         <View style={[styles.navInner, { maxWidth: MaxWideWidth }]}>
           <Link href="/" style={styles.brand} accessibilityLabel={`${SITE_NAME} home`}>
             <View style={styles.brandRow}>
@@ -159,7 +163,7 @@ function Footer() {
   const theme = useTheme();
   const family = usePromo(FAMILY);
   return (
-    <View style={styles.footer}>
+    <View dataSet={PRINT_HIDE} style={styles.footer}>
       <View style={[styles.footerInner, { maxWidth: MaxWideWidth, borderTopColor: theme.border }]}>
         <View style={styles.footerGroups}>
           {FOOTER_GROUPS.map((g) => (
