@@ -1,0 +1,70 @@
+# PAL course providers in Saskatchewan. Same rules as bc.yaml: every listing comes from the provider's own public page,
+# with where and when it was checked. Researched 2026-12-09; every listing is a draft until Milan approves it.
+#
+# Looked at and left out:
+# - Trinity Safety & Training (Saskatoon, CFSC and CRFSC): found only on a course directory (coursetakers.com), no page
+#   of its own to cite.
+# - Silvercore: no Saskatchewan courses found. Listed the same way as everyone else if it starts running them.
+# - Silver Willow Sporting Club: it came up in searches, but it is in Carstairs, Alberta.
+province: SK
+intro: >-
+  In Saskatchewan, the courses are taught by certified instructors working on their own, through local clubs and
+  through regional colleges. Classes fill up, so ask to join a wait-list if the dates you want are full.
+regions:
+  - {id: regina, name: "Regina"}
+  - {id: saskatoon, name: "Saskatoon"}
+  - {id: south, name: "Moose Jaw and southern Saskatchewan"}
+  - {id: east-central, name: "East-central Saskatchewan"}
+
+providers:
+  - id: rgsl
+    name: "Regina Gun Safety & Licensing"
+    regions: [regina, saskatoon]
+    venues:
+      - {city: Regina, place: "River Heights classroom, 2752 Montague St, Unit 21"}
+      - {city: Regina, place: "Cabela's Regina"}
+      - {city: Saskatoon, place: "Cabela's Saskatoon"}
+    courses: [cfsc, crfsc]
+    website: "https://www.rgsl.ca/services/firearms-safety-course/"
+    phone: "306-550-2407"
+    email: "contact@rgsl.ca"
+    source: "https://www.rgsl.ca/services/firearms-safety-course/"
+    checked: 2026-12-09
+    status: draft
+    note: "Its course page says it teaches both courses in Regina and Saskatoon, but it posts only non-restricted dates. Its Saskatoon site (sgsl.ca, 'Saskatchewan Gun Safety & Licensing') sends people to rgsl.ca to register. The course page gives two addresses (2752 Montague St Lower #21 and 2700 Montague St Lower #6); the contact page uses 2752 Montague St, Unit #21."
+
+  - id: sod-safety-training
+    name: "S.O.D Safety Training"
+    regions: [south]
+    venues: [{city: "Moose Jaw", place: "South Saskatchewan Wildlife Association, 276 Home St E"}]
+    courses: [cfsc, crfsc]
+    website: "https://www.saskfirearmcourse.com"
+    source: "https://www.saskfirearmcourse.com/about"
+    checked: 2026-12-09
+    status: draft
+    note: "Run by instructor Dave Raine. No phone or email on the site, only a contact form."
+
+  - id: moose-jaw-hunter-ed
+    name: "Moose Jaw Hunter Education and Firearm Safety Instructors"
+    regions: [south]
+    venues: [{city: "Moose Jaw", place: "Classroom courses 3 to 4 times a year; also travels to nearby towns"}]
+    courses: [cfsc]
+    website: "https://sites.google.com/view/mjhuntered/courses-and-testing"
+    email: "MJHuntered@gmail.com"
+    source: "https://sites.google.com/view/mjhuntered/courses-and-testing"
+    checked: 2026-12-09
+    status: draft
+    note: "Its page lists 2025 dates only (June 14 and October 18). Confirm it still runs the course before approving."
+
+  - id: carlton-trail-college
+    name: "Carlton Trail College"
+    regions: [east-central]
+    venues: [{city: Watrous, place: "Carlton Trail College, Watrous campus"}]
+    courses: [cfsc]
+    website: "https://www.carltontrailcollege.com/program-course/canadian-non-restricted-firearms-safety-course-cfsc/"
+    phone: "306-946-2094"
+    email: "watrous@carltontrailcollege.com"
+    source: "https://www.carltontrailcollege.com/program-course/canadian-non-restricted-firearms-safety-course-cfsc/"
+    checked: 2026-12-09
+    status: draft
+    note: "Next posted CFSC date: May 1, 2027 in Watrous. The college also has a CRFSC page with no date or campus, so only the CFSC is listed."
