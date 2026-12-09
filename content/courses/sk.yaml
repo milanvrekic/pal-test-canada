@@ -1,5 +1,5 @@
 # PAL course providers in Saskatchewan. Same rules as bc.yaml: every listing comes from the provider's own public page,
-# with where and when it was checked. Researched 2026-12-09; every listing is a draft until Milan approves it.
+# with where and when it was checked. Researched 2026-12-09. Approved by Milan 2026-12-09.
 #
 # Looked at and left out:
 # - Trinity Safety & Training (Saskatoon, CFSC and CRFSC): found only on a course directory (coursetakers.com), no page
@@ -30,7 +30,7 @@ providers:
     email: "contact@rgsl.ca"
     source: "https://www.rgsl.ca/services/firearms-safety-course/"
     checked: 2026-12-09
-    status: draft
+    status: reviewed
     note: "Its course page says it teaches both courses in Regina and Saskatoon, but it posts only non-restricted dates. Its Saskatoon site (sgsl.ca, 'Saskatchewan Gun Safety & Licensing') sends people to rgsl.ca to register. The course page gives two addresses (2752 Montague St Lower #21 and 2700 Montague St Lower #6); the contact page uses 2752 Montague St, Unit #21."
 
   - id: sod-safety-training
@@ -41,7 +41,7 @@ providers:
     website: "https://www.saskfirearmcourse.com"
     source: "https://www.saskfirearmcourse.com/about"
     checked: 2026-12-09
-    status: draft
+    status: reviewed
     note: "Run by instructor Dave Raine. No phone or email on the site, only a contact form."
 
   - id: moose-jaw-hunter-ed
@@ -53,7 +53,7 @@ providers:
     email: "MJHuntered@gmail.com"
     source: "https://sites.google.com/view/mjhuntered/courses-and-testing"
     checked: 2026-12-09
-    status: draft
+    status: reviewed
     note: "Its page lists 2025 dates only (June 14 and October 18). Confirm it still runs the course before approving."
 
   - id: carlton-trail-college
@@ -66,5 +66,5 @@ providers:
     email: "watrous@carltontrailcollege.com"
     source: "https://www.carltontrailcollege.com/program-course/canadian-non-restricted-firearms-safety-course-cfsc/"
     checked: 2026-12-09
-    status: draft
+    status: reviewed
     note: "Next posted CFSC date: May 1, 2027 in Watrous. The college also has a CRFSC page with no date or campus, so only the CFSC is listed."
