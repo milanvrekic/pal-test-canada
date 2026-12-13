@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -30,12 +30,17 @@ export default function Practical() {
   const [phase, setPhase] = useState<Phase>({ kind: 'cards' });
   // The readiness card links straight to a drill (?drill=id), or to the list of drills (?mode=pick). In an effect, not
   // during render, so the pre-rendered web page (which has no query) and the first render in the browser agree.
+  // The query is cleared once used: the app keeps this tab mounted, so a second tap on the same link would otherwise
+  // change nothing, and on the web a reload would reopen a drill already left.
   const { drill: drillId, mode } = useLocalSearchParams<{ drill?: string; mode?: string }>();
+  const router = useRouter();
   useEffect(() => {
+    if (!drillId && !mode) return;
     const linked = drillId ? practicalDrills.find((d) => d.id === drillId) : undefined;
     if (linked) setPhase({ kind: 'order', drill: linked });
     else if (mode === 'pick') setPhase({ kind: 'pick' });
-  }, [drillId, mode]);
+    router.setParams({ drill: undefined, mode: undefined });
+  }, [drillId, mode, router]);
   if (phase.kind === 'order') return <OrderDrill key={phase.drill.id} drill={phase.drill} onBack={() => setPhase({ kind: 'pick' })} onRecite={() => setPhase({ kind: 'recite', drill: phase.drill })} />;
   if (phase.kind === 'recite') return <Recite key={phase.drill.id} drill={phase.drill} onBack={() => setPhase({ kind: 'pick' })} />;
   if (phase.kind === 'pick') return <Picker onPick={(drill) => setPhase({ kind: 'order', drill })} onCards={() => setPhase({ kind: 'cards' })} />;
