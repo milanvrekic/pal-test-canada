@@ -94,6 +94,7 @@ export default function Home() {
       ready={ready}
       exams={exams}
       practical={practical}
+      weak={weakTopics(stats)[0] ?? null}
       spot={drills.length ? { done: !ready.spotLeft, last: progress.spot ?? null } : null}
     />
   );
@@ -576,6 +577,7 @@ function ReadinessPanel({
   ready,
   exams,
   practical,
+  weak,
   spot,
 }: {
   loaded: boolean;
@@ -583,13 +585,19 @@ function ReadinessPanel({
   ready: { ready: boolean; writtenReady: boolean; writtenReasons: string[]; drillsLeft: string[]; spotLeft: boolean };
   exams: ExamLite[];
   practical: PracticalItem[];
+  /** The weakest topic below the pass mark, if any: it blocks readiness, so it is a step of its own. */
+  weak: TopicStat | null;
   spot: SpotItem | null;
 }) {
   const t = useTheme();
   const recent = exams.slice(-READY_EXAMS);
   const strong = recent.filter((e) => e.correct / e.total >= READY_MARK).length;
-  const steps = READY_EXAMS + practical.length + (spot ? 1 : 0);
-  const stepsDone = strong + practical.filter((d) => d.done).length + (spot?.done ? 1 : 0);
+  // The written side is the exams plus one step for "no weak topic", so three strong exams with a weak topic left never
+  // fill the ring.
+  const writtenSteps = READY_EXAMS + 1;
+  const writtenDone = strong + (weak ? 0 : 1);
+  const steps = writtenSteps + practical.length + (spot ? 1 : 0);
+  const stepsDone = writtenDone + practical.filter((d) => d.done).length + (spot?.done ? 1 : 0);
   const practicalLeft = ready.drillsLeft.length > 0 || ready.spotLeft;
   const status = !loaded
     ? ' '
@@ -639,7 +647,7 @@ function ReadinessPanel({
         </View>
         {hasHistory ? (
           <View style={{ gap: Spacing.two }}>
-            <SectionLabel label="Practice exams at 90% or better" done={strong === READY_EXAMS} count={`${strong} of ${READY_EXAMS} done`} />
+            <SectionLabel label="Practice exams at 90% or better, no weak topic" done={ready.writtenReady} count={`${writtenDone} of ${writtenSteps} done`} />
             <View style={styles.ticks} accessibilityLabel={`${strong} of ${READY_EXAMS} recent exams at 90% or better`}>
               {Array.from({ length: READY_EXAMS }, (_, i) => {
                 const e = recent[i];
@@ -666,6 +674,11 @@ function ReadinessPanel({
                 );
               })}
             </View>
+            {weak ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {`Weak topic: ${topicLabel(weak.topic)}, now ${pct(weak.accuracy ?? 0)}. Bring it to ${pct(PASS_MARK)}.`}
+              </ThemedText>
+            ) : null}
           </View>
         ) : null}
         {hasHistory && (practical.length || spot) ? (
@@ -673,7 +686,7 @@ function ReadinessPanel({
             <SectionLabel
               label="Practical trainer"
               done={!practicalLeft}
-              count={`${stepsDone - strong} of ${steps - READY_EXAMS} done`}
+              count={`${stepsDone - writtenDone} of ${steps - writtenSteps} done`}
             />
             <View style={[styles.list, { borderColor: t.border }]}>
               {[
