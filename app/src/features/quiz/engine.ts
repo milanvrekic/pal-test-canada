@@ -263,6 +263,8 @@ export type Handling = { drills: readonly { id: string; course: Course; title: s
 export type Readiness = {
   ready: boolean;
   reasons: string[];
+  /** The reasons that are about the written side only (exams and weak topics), for screens that list the practical side apart. */
+  writtenReasons: string[];
   /** The written side alone: the last READY_EXAMS exams at READY_MARK or better, and no weak topic. */
   writtenReady: boolean;
   /** Practical drills for this course whose latest run was not clean (or that were never run). */
@@ -289,6 +291,7 @@ export function readiness(questions: readonly Question[], progress: Progress, co
     reasons.push(`Bring ${topicLabel(s.topic)} up to ${Math.round(PASS_MARK * 100)}% (now ${Math.round((s.accuracy ?? 0) * 100)}%).`);
   }
   const writtenReady = reasons.length === 0;
+  const writtenReasons = [...reasons];
   const left = (handling?.drills ?? []).filter((d) => d.course === course && !progress.drills?.[d.id]?.lastClean);
   if (left.length) reasons.push(`Put the steps in order with no wrong pick in the practical trainer: ${left.map((d) => d.title).join(', ')}.`);
   const spot = progress.spot;
@@ -300,7 +303,7 @@ export function readiness(questions: readonly Question[], progress: Progress, co
         : 'Do a run of Spot the mistake.',
     );
   }
-  return { ready: reasons.length === 0, reasons, writtenReady, drillsLeft: left.map((d) => d.id), spotLeft };
+  return { ready: reasons.length === 0, reasons, writtenReasons, writtenReady, drillsLeft: left.map((d) => d.id), spotLeft };
 }
 
 const TOPIC_LABELS: Record<string, string> = {

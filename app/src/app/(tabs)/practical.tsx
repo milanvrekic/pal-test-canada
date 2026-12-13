@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -27,6 +28,14 @@ type Phase = { kind: 'cards' } | { kind: 'pick' } | { kind: 'order'; drill: Prac
 
 export default function Practical() {
   const [phase, setPhase] = useState<Phase>({ kind: 'cards' });
+  // The readiness card links straight to a drill (?drill=id), or to the list of drills (?mode=pick). In an effect, not
+  // during render, so the pre-rendered web page (which has no query) and the first render in the browser agree.
+  const { drill: drillId, mode } = useLocalSearchParams<{ drill?: string; mode?: string }>();
+  useEffect(() => {
+    const linked = drillId ? practicalDrills.find((d) => d.id === drillId) : undefined;
+    if (linked) setPhase({ kind: 'order', drill: linked });
+    else if (mode === 'pick') setPhase({ kind: 'pick' });
+  }, [drillId, mode]);
   if (phase.kind === 'order') return <OrderDrill key={phase.drill.id} drill={phase.drill} onBack={() => setPhase({ kind: 'pick' })} onRecite={() => setPhase({ kind: 'recite', drill: phase.drill })} />;
   if (phase.kind === 'recite') return <Recite key={phase.drill.id} drill={phase.drill} onBack={() => setPhase({ kind: 'pick' })} />;
   if (phase.kind === 'pick') return <Picker onPick={(drill) => setPhase({ kind: 'order', drill })} onCards={() => setPhase({ kind: 'cards' })} />;

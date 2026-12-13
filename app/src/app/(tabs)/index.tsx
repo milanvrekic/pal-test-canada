@@ -84,7 +84,19 @@ export default function Home() {
 
   const picker = <CoursePicker course={course} onChange={setCourse} />;
   const start = <StartActions course={course} examSize={examSize} />;
-  const readinessPanel = <ReadinessPanel loaded={loaded} hasHistory={hasHistory} ready={ready} exams={exams} />;
+  const practical = practicalDrills
+    .filter((d) => d.course === course)
+    .map((d) => ({ id: d.id, title: d.title, done: !ready.drillsLeft.includes(d.id) }));
+  const readinessPanel = (
+    <ReadinessPanel
+      loaded={loaded}
+      hasHistory={hasHistory}
+      ready={ready}
+      exams={exams}
+      practical={practical}
+      spot={drills.length ? { done: !ready.spotLeft, last: progress.spot ?? null } : null}
+    />
+  );
   const topics = (
     <TopicList
       course={course}
@@ -391,7 +403,7 @@ function UpNext({
                 title: 'Now the handling drills',
                 body: `Your written scores are there. ${ready.drillsLeft.length === 1 ? 'One practical drill is' : `${ready.drillsLeft.length} practical drills are`} left: put the steps in order with no wrong pick.`,
                 label: 'Open the practical trainer',
-                href: '/practical',
+                href: { pathname: '/practical', params: { mode: 'pick' } },
               }
             : ready.writtenReady && ready.spotLeft
               ? {
@@ -549,28 +561,56 @@ function TopicList({
   );
 }
 
+type PracticalItem = { id: string; title: string; done: boolean };
+type SpotItem = { done: boolean; last: { correct: number; total: number } | null };
+
+/**
+ * Readiness has two sides: the written one (three practice exams at 90%, no weak topic) and the practical one (each
+ * handling drill with no wrong pick, and Spot the mistake at 80%). The ring counts every step, so it is only full when
+ * the learner is ready, and the steps left are listed with a link to each, so a full row of exam scores never reads as
+ * "done" while the drills are still to do.
+ */
 function ReadinessPanel({
   loaded,
   hasHistory,
   ready,
   exams,
+  practical,
+  spot,
 }: {
   loaded: boolean;
   hasHistory: boolean;
-  ready: { ready: boolean; reasons: string[] };
+  ready: { ready: boolean; writtenReady: boolean; writtenReasons: string[]; drillsLeft: string[]; spotLeft: boolean };
   exams: ExamLite[];
+  practical: PracticalItem[];
+  spot: SpotItem | null;
 }) {
   const t = useTheme();
   const recent = exams.slice(-READY_EXAMS);
   const strong = recent.filter((e) => e.correct / e.total >= READY_MARK).length;
-  const status = !loaded ? ' ' : ready.ready ? 'You look ready' : hasHistory ? 'Not ready yet' : 'How you know you’re ready';
+  const steps = READY_EXAMS + practical.length + (spot ? 1 : 0);
+  const stepsDone = strong + practical.filter((d) => d.done).length + (spot?.done ? 1 : 0);
+  const practicalLeft = ready.drillsLeft.length > 0 || ready.spotLeft;
+  const status = !loaded
+    ? ' '
+    : ready.ready
+      ? 'You look ready'
+      : !hasHistory
+        ? 'How you know you’re ready'
+        : ready.writtenReady && ready.drillsLeft.length
+          ? 'Tests passed, practical drills left'
+          : ready.writtenReady && ready.spotLeft
+            ? 'Tests passed, Spot the mistake left'
+            : 'Not ready yet';
   const detail = !loaded
     ? ' '
     : ready.ready
       ? 'Your last three practice exams were 90% or better, no topic is weak, and your handling drills are clean.'
-      : hasHistory
-        ? ready.reasons.join(' ')
-        : 'Score 90% or better on three practice exams in a row, with no weak topic, then run each practical drill with no wrong pick and find 80% of the mistakes in Spot the mistake. The real tests need 80%, so 90% gives you a 10-point buffer for nerves on the day.';
+      : !hasHistory
+        ? 'Score 90% or better on three practice exams in a row, with no weak topic, then run each practical drill with no wrong pick and find 80% of the mistakes in Spot the mistake. The real tests need 80%, so 90% gives you a 10-point buffer for nerves on the day.'
+        : ready.writtenReady
+          ? 'Your written side is done. The course also has a hands-on test, where most marks are lost, so finish the practical steps below.'
+          : `${ready.writtenReasons.join(' ')}${practicalLeft ? ' The practical steps below count too.' : ''}`;
   return (
     <View style={{ gap: Spacing.three }}>
       <ThemedText type="heading" accessibilityRole="header">
@@ -586,7 +626,9 @@ function ReadinessPanel({
         ]}>
         <View style={styles.panelTop}>
           {hasHistory ? (
-            <Ring value={strong / READY_EXAMS} size={84} stroke={8} color={t.success} label={`${strong}/${READY_EXAMS}`} />
+            <View accessible accessibilityLabel={`${stepsDone} of ${steps} readiness steps done`}>
+              <Ring value={stepsDone / steps} size={84} stroke={8} color={ready.ready ? t.success : t.accent} label={`${stepsDone}/${steps}`} />
+            </View>
           ) : null}
           <View style={{ flex: 1, gap: Spacing.one }}>
             <ThemedText type="subheading">{status}</ThemedText>
@@ -596,34 +638,126 @@ function ReadinessPanel({
           </View>
         </View>
         {hasHistory ? (
-          <View style={styles.ticks} accessibilityLabel={`${strong} of ${READY_EXAMS} recent exams at 90% or better`}>
-            {Array.from({ length: READY_EXAMS }, (_, i) => {
-              const e = recent[i];
-              const ok = e ? e.correct / e.total >= READY_MARK : false;
-              return (
-                <View
-                  key={i}
-                  style={[
-                    styles.tick,
-                    {
-                      borderColor: ok ? t.success : t.border,
-                      backgroundColor: ok ? t.successBg : e ? t.dangerBg : t.background,
-                    },
-                  ]}>
-                  <ThemedText
-                    type="smallBold"
-                    style={{
-                      color: ok ? t.successDark : t.textSecondary,
-                      fontVariant: ['tabular-nums'],
-                    }}>
-                    {e ? pct(e.correct / e.total) : 'Not taken'}
-                  </ThemedText>
-                </View>
-              );
-            })}
+          <View style={{ gap: Spacing.two }}>
+            <SectionLabel label="Practice exams at 90% or better" done={strong === READY_EXAMS} count={`${strong} of ${READY_EXAMS} done`} />
+            <View style={styles.ticks} accessibilityLabel={`${strong} of ${READY_EXAMS} recent exams at 90% or better`}>
+              {Array.from({ length: READY_EXAMS }, (_, i) => {
+                const e = recent[i];
+                const ok = e ? e.correct / e.total >= READY_MARK : false;
+                return (
+                  <View
+                    key={i}
+                    style={[
+                      styles.tick,
+                      {
+                        borderColor: ok ? t.success : t.border,
+                        backgroundColor: ok ? t.successBg : e ? t.dangerBg : t.background,
+                      },
+                    ]}>
+                    <ThemedText
+                      type="smallBold"
+                      style={{
+                        color: ok ? t.successDark : t.textSecondary,
+                        fontVariant: ['tabular-nums'],
+                      }}>
+                      {e ? pct(e.correct / e.total) : 'Not taken'}
+                    </ThemedText>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+        {hasHistory && (practical.length || spot) ? (
+          <View style={{ gap: Spacing.two }}>
+            <SectionLabel
+              label="Practical trainer"
+              done={!practicalLeft}
+              count={`${stepsDone - strong} of ${steps - READY_EXAMS} done`}
+            />
+            <View style={[styles.list, { borderColor: t.border }]}>
+              {[
+                ...practical.map((d) => ({
+                  key: d.id,
+                  done: d.done,
+                  label: d.title,
+                  sub: d.done ? 'Done with no wrong pick' : 'Put the steps in order with no wrong pick',
+                  href: { pathname: '/practical', params: { drill: d.id } } as Href,
+                })),
+                ...(spot
+                  ? [
+                      {
+                        key: 'spot',
+                        done: spot.done,
+                        label: 'Spot the mistake',
+                        sub: spot.last?.total
+                          ? `Last run: ${spot.last.correct} of ${spot.last.total}${spot.done ? '' : `. Find ${pct(PASS_MARK)} to pass`}`
+                          : `Find ${pct(PASS_MARK)} of the mistakes in one run`,
+                        href: '/spot' as Href,
+                      },
+                    ]
+                  : []),
+              ].map((r, i) => (
+                <Link key={r.key} href={r.href} asChild>
+                  <Pressable accessibilityRole="link" accessibilityLabel={`${r.label}. ${r.done ? 'Done' : 'To do'}. ${r.sub}`}>
+                    {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
+                      <View
+                        style={[
+                          styles.stepRow,
+                          i > 0 ? { borderTopWidth: 1, borderTopColor: t.border } : null,
+                          pressed || hovered ? { backgroundColor: t.background } : null,
+                        ]}>
+                        <StepMark done={r.done} />
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <ThemedText type="smallBold" themeColor={r.done ? 'textSecondary' : 'text'}>
+                            {r.label}
+                          </ThemedText>
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {r.sub}
+                          </ThemedText>
+                        </View>
+                        {r.done ? null : <Chevron color={t.textSecondary} />}
+                      </View>
+                    )}
+                  </Pressable>
+                </Link>
+              ))}
+            </View>
           </View>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+function SectionLabel({ label, done, count }: { label: string; done: boolean; count: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+      <ThemedText type="smallBold" themeColor="textSecondary" style={{ flex: 1 }}>
+        {label}
+      </ThemedText>
+      <ThemedText type="smallBold" style={{ color: done ? t.successDark : t.textSecondary }}>
+        {done ? 'Done' : count}
+      </ThemedText>
+    </View>
+  );
+}
+
+/** A filled green check for a finished step, an empty circle for one still to do. */
+function StepMark({ done }: { done: boolean }) {
+  const t = useTheme();
+  return (
+    <View
+      style={[
+        styles.mark,
+        done ? { backgroundColor: t.success, borderColor: t.success } : { borderColor: t.borderStrong, backgroundColor: t.background },
+      ]}>
+      {done ? (
+        <Svg width={14} height={14} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+          <Path d="M5 12.5l4.2 4.2L19 7" stroke={t.onAccent} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </Svg>
+      ) : null}
     </View>
   );
 }
@@ -637,6 +771,15 @@ const styles = StyleSheet.create({
   },
   panelTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   ticks: { flexDirection: 'row', gap: Spacing.two },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingVertical: Spacing.two + 2,
+    paddingHorizontal: Spacing.three,
+    minHeight: 56,
+  },
+  mark: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   tick: {
     flex: 1,
     height: 40,

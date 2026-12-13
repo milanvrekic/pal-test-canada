@@ -204,6 +204,7 @@ test('readiness also needs clean practical drills and a passing Spot the mistake
   let r = readiness(bank, p, 'cfsc', handling);
   assert.equal(r.ready, false);
   assert.equal(r.writtenReady, true);
+  assert.deepEqual(r.writtenReasons, []); // the practical side is listed apart, so the card can say the tests are done
   assert.deepEqual(r.drillsLeft, ['prove', 'fence']); // the restricted drill belongs to the other course
   assert.equal(r.spotLeft, true);
   p = recordDrill(p, 'prove', true);

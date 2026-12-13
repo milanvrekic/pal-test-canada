@@ -33,6 +33,13 @@ function load(): Promise<void> {
 }
 
 export function updateProgress(fn: (p: Progress) => Progress): void {
+  // Saved progress must be read before anything is written over it. A page opened directly (Spot the mistake or the
+  // practical trainer on the web) may not have loaded it yet: writing then would replace every exam with an empty record,
+  // and a load still in flight would undo the new result.
+  if (!loaded) {
+    void load().then(() => updateProgress(fn));
+    return;
+  }
   state = fn(state);
   emit();
   AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
