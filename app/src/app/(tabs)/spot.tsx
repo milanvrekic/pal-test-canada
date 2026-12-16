@@ -10,7 +10,7 @@ import { HandoffCards } from '@/components/handoff-cards';
 import { ThemedText } from '@/components/themed-text';
 import { AnswerOption, Feedback, sourceLine } from '@/components/answer';
 import { VerdictBar } from '@/components/verdict-bar';
-import { Button, Col, Eyebrow, Notice, ProgressBar, Screen, Split } from '@/components/ui';
+import { Button, Card, Col, Eyebrow, Notice, ProgressBar, Screen, Split } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { PASS_MARK, recordSpot, shuffle, today } from '@/features/quiz/engine';
 import { useTheme } from '@/hooks/use-theme';
@@ -46,6 +46,7 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
+  const [picks, setPicks] = useState<number[]>([]);
   // The app keeps this tab mounted. Leaving a finished run starts a new one, so "Start Spot the mistake" on Home never
   // opens on the last run's score.
   const finished = useRef(false);
@@ -72,6 +73,7 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
   if (index >= set.length) {
     const passed = correct / set.length >= PASS_MARK;
     const needed = Math.ceil(set.length * PASS_MARK);
+    const missed = set.map((d, i) => ({ d, pick: picks[i] })).filter(({ d, pick }) => pick !== d.answer);
     return (
       <Screen>
         <View style={[styles.resultHead, { backgroundColor: theme.cover }]}>
@@ -102,6 +104,34 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
             <Button variant="secondary" label="Back to home" href="/" />
           </Col>
         </Split>
+        {missed.length ? (
+          <View style={{ gap: Spacing.two }}>
+            <ThemedText type="heading" accessibilityRole="header">
+              Scenes to look at again
+            </ThemedText>
+            {missed.map(({ d, pick }) => (
+              <Card key={d.id} style={[styles.missed, { borderLeftColor: theme.danger }]}>
+                {d.photo && drillPhotos[d.photo] ? (
+                  <View style={[styles.scene, { borderColor: theme.border }]} accessibilityRole="image" accessibilityLabel={d.alt ?? 'Scene'}>
+                    <Image source={drillPhotos[d.photo]} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
+                  </View>
+                ) : null}
+                <ThemedText type="small" themeColor="danger">
+                  Your pick: {d.options[pick]}
+                </ThemedText>
+                <ThemedText type="small" themeColor="success">
+                  The mistake: {d.options[d.answer]}
+                </ThemedText>
+                <ThemedText>{d.explanation}</ThemedText>
+                {sourceLine(d.source) ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {sourceLine(d.source)}
+                  </ThemedText>
+                ) : null}
+              </Card>
+            ))}
+          </View>
+        ) : null}
         <Button variant="secondary" label="Read: what fails people" href="/guides/what-fails-people" />
         <HandoffCards placement="drill_results" title="After your course" lead="Once your licence arrives, find where you can hunt and shoot." />
       </Screen>
@@ -177,6 +207,7 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
                 onPress={() => {
                   if (answered) return;
                   setSelected(i);
+                  setPicks([...picks, i]);
                   if (i === d.answer) setCorrect(correct + 1);
                 }}
               />
@@ -202,6 +233,7 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   scene: { width: '100%', aspectRatio: 1024 / 637, borderRadius: Radius, overflow: 'hidden', borderWidth: 1 },
   photo: { width: '100%', height: '100%' },
+  missed: { borderLeftWidth: 4, gap: Spacing.two },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   resultHead: { borderRadius: Radius, padding: Spacing.four, gap: Spacing.two },
 });

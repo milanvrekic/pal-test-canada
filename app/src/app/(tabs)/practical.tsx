@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { haptic } from '@/lib/haptics';
 import { type PracticalDrill, practicalDrills } from '@/lib/content';
+import { useCourse } from '@/lib/course';
 import { updateProgress, useProgress } from '@/lib/progress';
 import { page } from '@/lib/seo';
 
@@ -70,7 +71,10 @@ function ModeSwitch({ mode, onCards, onPick }: { mode: 'cards' | 'pick'; onCards
 /** Flip cards: the situation as a question on the front, the steps in order on the back. */
 function DrillCards({ onOrder, onPick }: { onOrder: (d: PracticalDrill) => void; onPick: () => void }) {
   const theme = useTheme();
-  const [course, setCourse] = useState<'all' | 'cfsc' | 'crfsc'>('all');
+  // Starts on the course picked on Home; "All" and the other course are one tap away.
+  const [homeCourse] = useCourse();
+  const [picked, setCourse] = useState<'all' | 'cfsc' | 'crfsc' | null>(null);
+  const course = picked ?? homeCourse;
   const [deck, setDeck] = useState<PracticalDrill[] | null>(null);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
