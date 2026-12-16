@@ -1,7 +1,8 @@
+import { useFocusEffect } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 
 import { page } from '@/lib/seo';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
@@ -11,7 +12,7 @@ import { AnswerOption, Feedback, sourceLine } from '@/components/answer';
 import { VerdictBar } from '@/components/verdict-bar';
 import { Button, Col, Eyebrow, Notice, ProgressBar, Screen, Split } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
-import { recordSpot, shuffle, today } from '@/features/quiz/engine';
+import { PASS_MARK, recordSpot, shuffle, today } from '@/features/quiz/engine';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { drillPhotos } from '@/content/drill-photos';
@@ -45,6 +46,20 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
+  // The app keeps this tab mounted. Leaving a finished run starts a new one, so "Start Spot the mistake" on Home never
+  // opens on the last run's score.
+  const finished = useRef(false);
+  finished.current = !!set && index >= set.length;
+  const restart = useRef(onRestart);
+  restart.current = onRestart;
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (finished.current) restart.current();
+      },
+      [],
+    ),
+  );
 
   if (!set) {
     return (
@@ -55,6 +70,8 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
   }
 
   if (index >= set.length) {
+    const passed = correct / set.length >= PASS_MARK;
+    const needed = Math.ceil(set.length * PASS_MARK);
     return (
       <Screen>
         <View style={[styles.resultHead, { backgroundColor: theme.cover }]}>
@@ -68,6 +85,11 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
             mistakes spotted
           </ThemedText>
         </View>
+        <Notice tone={passed ? 'success' : 'warning'}>
+          {passed
+            ? 'That clears Spot the mistake on your readiness card.'
+            : `Find ${needed} of ${set.length} in one run to clear this step on your readiness card.`}
+        </Notice>
         <ThemedText themeColor="textSecondary">
           On the practical test these mistakes cost the most marks. They are habits, so practise the safe version until it happens without
           thinking.

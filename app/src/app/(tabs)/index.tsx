@@ -595,7 +595,8 @@ function ReadinessPanel({
   // The written side is the exams plus one step for "no weak topic", so three strong exams with a weak topic left never
   // fill the ring.
   const writtenSteps = READY_EXAMS + 1;
-  const writtenDone = strong + (weak ? 0 : 1);
+  // "No weak topic" only counts once an exam is finished: with none taken, nothing has been shown yet.
+  const writtenDone = strong + (!weak && recent.length > 0 ? 1 : 0);
   const steps = writtenSteps + practical.length + (spot ? 1 : 0);
   const stepsDone = writtenDone + practical.filter((d) => d.done).length + (spot?.done ? 1 : 0);
   const practicalLeft = ready.drillsLeft.length > 0 || ready.spotLeft;

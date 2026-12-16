@@ -307,6 +307,12 @@ function OrderDrill({ drill, onBack, onRecite }: { drill: PracticalDrill; onBack
   // Shuffle after mount so the pre-rendered page and the app agree.
   useEffect(() => setPool(shuffle(drill.steps.map((_, i) => i))), [drill]);
   const done = placed.length === drill.steps.length;
+  const again = () => {
+    setPool(shuffle(drill.steps.map((_, i) => i)));
+    setPlaced([]);
+    setWrong(null);
+    setMistakes(0);
+  };
 
   const tap = (i: number) => {
     if (i === placed.length) {
@@ -394,14 +400,20 @@ function OrderDrill({ drill, onBack, onRecite }: { drill: PracticalDrill; onBack
             <ThemedText type="heading" themeColor={mistakes === 0 ? 'successDark' : 'text'}>
               {mistakes === 0 ? 'Perfect order' : `Done, with ${mistakes} wrong pick${mistakes === 1 ? '' : 's'}`}
             </ThemedText>
+            {mistakes > 0 ? <ThemedText type="smallBold">Run it again with no wrong pick to clear this drill on your readiness card.</ThemedText> : null}
             <ThemedText>{drill.why}</ThemedText>
             <View style={[styles.cite, { backgroundColor: theme.backgroundElement }]}>
               <ThemedText type="small">{sourceLine(drill.source)}</ThemedText>
             </View>
           </View>
           <Split gap={Spacing.two}>
+            {mistakes > 0 ? (
+              <Col basis={200}>
+                <Button label="Run it again" onPress={again} />
+              </Col>
+            ) : null}
             <Col basis={200}>
-              <Button label="Now say it out loud" onPress={onRecite} />
+              <Button variant={mistakes > 0 ? 'secondary' : 'primary'} label="Now say it out loud" onPress={onRecite} />
             </Col>
             <Col basis={200}>
               <Button variant="secondary" label="Another situation" onPress={onBack} />
