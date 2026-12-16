@@ -38,6 +38,12 @@ function load(): Promise<void> {
 }
 
 export function updateTracker(fn: (t: Tracker) => Tracker): void {
+  // Read what is saved before writing over it, as progress.ts does: a tick on the application checklist before the
+  // tracker has loaded would otherwise save an empty tracker over the application date.
+  if (!loaded) {
+    void load().then(() => updateTracker(fn));
+    return;
+  }
   state = fn(state);
   emit();
   AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});

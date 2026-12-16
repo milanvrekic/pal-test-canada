@@ -153,6 +153,12 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
     setIndex(set.length);
   }, [timeUp]); // eslint-disable-line react-hooks/exhaustive-deps
   const router = useRouter();
+  // The keyboard hint is only for devices with one: a phone browser has no A to D keys. After mount, so the first
+  // render matches everywhere.
+  const [hasKeyboard, setHasKeyboard] = useState(true);
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia?.('(hover: none) and (pointer: coarse)').matches) setHasKeyboard(false);
+  }, []);
 
   // An exam or mock is also saved whenever it is left: Quit, Back, another tab or app, or the page closing. Saving only
   // after each answer lost the time spent on the current question, so a mock left after 30 minutes on one question
@@ -406,7 +412,7 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
           onReport={() => reportProblem('question', q.id, q.question)}
         />
       ) : null}
-      {Platform.OS === 'web' && !APP_LAYOUT ? (
+      {Platform.OS === 'web' && !APP_LAYOUT && hasKeyboard ? (
         <ThemedText type="small" themeColor="textSecondary">
           Keyboard: press A to {LETTERS[q.options.length - 1]} to answer, Enter for the next question.
         </ThemedText>
