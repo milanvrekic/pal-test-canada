@@ -34,6 +34,14 @@ export const APP_LAYOUT = native;
 /** Website print marks (see global.css @media print): left out of the printout, or kept whole on one page. */
 export const PRINT_HIDE = { print: 'hide' };
 export const PRINT_KEEP = { print: 'keep' };
+const NAV_TOOLS = { nav: 'tools' };
+const TOOL_LINKS: { href: Href; label: string }[] = [
+  { href: '/practical', label: 'Practical trainer' },
+  { href: '/spot', label: 'Spot the mistake' },
+  { href: '/flashcards', label: 'Flashcards' },
+  { href: '/rules', label: 'Rules checker' },
+  { href: '/study-guide', label: 'Study guide' },
+];
 const TAB_ROOTS = ['/', '/practical', '/spot', '/wait-times', '/more'];
 
 /** The native apps' slim header: the logo on a tab's first screen, a Back button on every screen opened on top.
@@ -106,6 +114,19 @@ export function Screen({ children, width = 'reading', bottomBar, bottomTone, onB
             <NavLink href="/wait-times">Wait times</NavLink>
           </View>
         </View>
+        {/* Phones only (global.css shows it under 700px): the study tools, which are otherwise a long scroll down Home.
+            Left out of quiz and drill screens, which are focus modes. */}
+        {bottomBar ? null : (
+          <View dataSet={NAV_TOOLS} style={styles.toolsRow} accessibilityRole="navigation" accessibilityLabel="Study tools">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.toolsInner}>
+            {TOOL_LINKS.map((l) => (
+              <Link key={l.label} href={l.href} style={[styles.toolLink, { backgroundColor: theme.backgroundSelected }]}>
+                <ThemedText type="smallBold">{l.label}</ThemedText>
+              </Link>
+            ))}
+          </ScrollView>
+          </View>
+        )}
       </View>
       )}
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -391,6 +412,9 @@ const styles = StyleSheet.create({
   appWordmark: { fontSize: 20, lineHeight: 31, includeFontPadding: false, transform: [{ translateY: 1 }] },
   tagline: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
   navLinks: { flexDirection: 'row' },
+  toolsRow: { width: '100%' },
+  toolsInner: { gap: Spacing.two, paddingBottom: Spacing.two },
+  toolLink: { borderRadius: 999, paddingHorizontal: Spacing.three, minHeight: 36, justifyContent: 'center', display: 'flex' },
   navLink: { paddingVertical: Spacing.two, paddingHorizontal: 6, minHeight: 44, justifyContent: 'center' },
   scroll: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Spacing.three, paddingTop: Spacing.four },
   column: { width: '100%', gap: Spacing.four },

@@ -127,6 +127,9 @@ export function Tracker({ national }: { national: WaitSummary | null }) {
   // marked it later, and overstated their wait.
   const [arrival, setArrival] = useState<string | null>(null);
   const [arrivalError, setArrivalError] = useState<string | null>(null);
+  // An arrival under the 28-day minimum is usually a wrong date. It is asked about once, then saved if pressed again:
+  // someone renewing or adding a restricted licence is not held to the minimum.
+  const [earlyAsked, setEarlyAsked] = useState<string | null>(null);
   if (!loaded) return null;
 
   const day = today();
@@ -247,6 +250,13 @@ export function Tracker({ national }: { national: WaitSummary | null }) {
                 if (!isIsoDay(v)) return setArrivalError('Pick the day your licence arrived.');
                 if (v > day) return setArrivalError('That date is in the future.');
                 if (tracker.submittedOn && v < tracker.submittedOn) return setArrivalError('That is before you sent your application.');
+                if (tracker.submittedOn && daysBetween(tracker.submittedOn, v) < MINIMUM_WAIT_DAYS && earlyAsked !== v) {
+                  setEarlyAsked(v);
+                  return setArrivalError(
+                    `That is ${daysBetween(tracker.submittedOn, v)} days after you applied, under the ${MINIMUM_WAIT_DAYS}-day minimum for a first licence. Check both dates. If they are right, press Save again.`,
+                  );
+                }
+                setEarlyAsked(null);
                 stopReminders(tracker);
                 updateTracker((t) => ({ ...t, arrivedOn: v, reminders: null }));
                 setArrival(null);
