@@ -24,6 +24,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # main as it is now, not as it was when the fix was sent: a fix that waited behind another starts from its merge
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -97,7 +100,7 @@ jobs:
           claude_args: |
             --max-turns 60
             --permission-mode default
-            --allowedTools Read,Edit,Write,Glob,Grep,Bash(python3:*),Bash(node:*),Bash(npm --prefix app run:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*),Bash(cat:*)
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(python3:*),Bash(node:*),Bash(npm --prefix app run:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*),Bash(cat:*)"
       - name: Keep only the source change
         run: |
           git add -A && git commit -qm "claude" --allow-empty
