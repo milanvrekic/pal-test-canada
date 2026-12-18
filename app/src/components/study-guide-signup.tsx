@@ -8,6 +8,7 @@ import { APP_LAYOUT, Button, Card } from '@/components/ui';
 import { RadiusControl, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CONSENT_TEXT, isEmail, submitSignup } from '@/lib/signup';
+import { guideStats } from '@/lib/study-guide';
 
 const SIGNED_UP = 'paltest.studyGuideSignup';
 const GUIDE = '/study-guide/read';
@@ -59,7 +60,7 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
       <Card style={{ gap: Spacing.three }}>
         <ThemedText type="heading">Your study guide is ready</ThemedText>
         <ThemedText themeColor="textSecondary">
-          Every key fact from our practice questions, by topic, with the handbook page for each. Read it here or print it.
+          All {guideStats.facts} facts by topic, each with its handbook page. Bookmark this page to come back to it.
         </ThemedText>
         <View style={{ alignSelf: 'flex-start' }}>
           <Button variant="signal" label="Open the study guide" href={GUIDE} />
@@ -74,8 +75,7 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
       <View style={{ gap: Spacing.one }}>
         <ThemedText type="heading">{title}</ThemedText>
         <ThemedText themeColor="textSecondary">
-          Every key fact for the CFSC and CRFSC, by topic, each cited to its handbook page. Read it on screen or print it.
-          Optional: practice tests never need an email.
+          Enter your email and it opens on this page. Practice tests never need one.
         </ThemedText>
       </View>
       <TextInput
@@ -115,7 +115,7 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
       </Pressable>
       {touched && (!valid || !consent) ? (
         <ThemedText type="small" themeColor="danger">
-          {!valid ? 'Enter a valid email address.' : 'Tick the box to get the guide.'}
+          {!valid ? "Check your email address. It looks like something's missing." : "Tick the box above to get the guide. It's how we know you're OK with emails."}
         </ThemedText>
       ) : null}
       {state === 'error' ? (
@@ -123,13 +123,16 @@ export function StudyGuideSignup({ source, title = 'Get the free PAL study guide
           That didn&apos;t go through. Check your connection and try again.
         </ThemedText>
       ) : null}
-      <View style={{ alignSelf: 'flex-start' }}>
-        <Button variant="signal" label={state === 'sending' ? 'Sending…' : 'Get the guide'} onPress={() => void send()} disabled={state === 'sending'} />
+      <View style={styles.submitRow}>
+        <Button variant="signal" label={state === 'sending' ? 'Opening…' : 'Get the guide'} onPress={() => void send()} disabled={state === 'sending'} />
+        <ThemedText type="small" themeColor="textSecondary" style={{ flexShrink: 1 }}>
+          Opens right away. No waiting for an email.
+        </ThemedText>
       </View>
       <View style={[styles.fine, { borderTopColor: theme.border }]}>
         <ThemedText type="small" themeColor="textSecondary">
-          Free. We never share or sell your email, and every email has an unsubscribe link. Sent by 10ten Studio, the
-          makers of PAL Test Canada (milan@10tenStudio.com).{' '}
+          Free. We never share or sell your email, and you can unsubscribe from any email in one click. From 10ten Studio,
+          the makers of PAL Test Canada (milan@10tenStudio.com).{' '}
           <Link href="/privacy">
             <ThemedText type="smallBold" themeColor="accent">
               Privacy policy
@@ -145,6 +148,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: RadiusControl, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 16 },
   fine: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.three },
   honeypot: { position: 'absolute', left: -10000, width: 1, height: 1, opacity: 0 },
+  submitRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.three },
   consentRow: { flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
 });

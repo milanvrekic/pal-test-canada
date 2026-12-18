@@ -21,9 +21,9 @@ export function generateMetadata(): Metadata {
 }
 
 const TRUST = [
-  { h: 'Reviewed by a certified instructor', p: 'Every fact is checked by a certified CFSC and CRFSC instructor before it is published.' },
-  { h: 'Cited to the handbook', p: 'Each fact gives its page in the official student handbook (2014, 5th edition), so you can read more.' },
-  { h: 'Never from the real exam', p: 'Written from the handbook topics. Nothing is taken from the real written or practical tests.' },
+  { h: 'Reviewed by a certified instructor', p: 'A certified CFSC and CRFSC instructor checks every fact before it goes in.' },
+  { h: 'Cited to the handbook', p: 'Each fact gives its page in the official student handbook (2014, 5th edition).' },
+  { h: 'Written from the handbook, not the exam', p: "Nothing is copied from the real written or practical tests. Learn the material and you'll know the answers." },
 ];
 
 export default function StudyGuideLanding() {
@@ -33,13 +33,13 @@ export default function StudyGuideLanding() {
       <Split gap={Spacing.five} style={{ alignItems: 'flex-start' }}>
         <Col basis={420} style={{ gap: Spacing.four }}>
           <View style={{ gap: Spacing.two }}>
-            <Eyebrow tone="signal">Free study guide</Eyebrow>
+            <Eyebrow tone="signal">Free · CFSC and CRFSC</Eyebrow>
             <ThemedText type="display" accessibilityRole="header">
-              The PAL study guide
+              Every PAL test fact, on a few printable pages
             </ThemedText>
             <ThemedText themeColor="textSecondary" style={{ fontSize: 19, lineHeight: 29 }}>
-              Everything our practice tests cover for the CFSC and CRFSC, one fact at a time, grouped by topic, each with the
-              handbook page where you can read more. Read it on screen or print it.
+              {guideStats.facts} key facts for the CFSC and CRFSC, grouped by topic, each with the handbook page to read more.
+              Study on screen or print it for the night before.
             </ThemedText>
           </View>
           <View style={[styles.stats, { borderColor: theme.border }]}>
@@ -83,7 +83,7 @@ export default function StudyGuideLanding() {
               <Button variant="signal" label="Start practising" href="/" />
             </Card>
           ) : (
-            <StudyGuideSignup source="study_guide_page" />
+            <StudyGuideSignup source="study_guide_page" title="Get the guide free" />
           )}
         </Col>
       </Split>
@@ -94,7 +94,7 @@ export default function StudyGuideLanding() {
           <ThemedText type="title" accessibilityRole="header">
             What safe handling looks like
           </ThemedText>
-          <ThemedText themeColor="textSecondary">The guide pairs key rules with photos of them done correctly, each with its handbook page.</ThemedText>
+          <ThemedText themeColor="textSecondary">Key rules shown done right, each with its handbook page.</ThemedText>
         </View>
         <Split>
           {SCENES.map((s) => (
@@ -111,7 +111,7 @@ export default function StudyGuideLanding() {
           <ThemedText type="title" accessibilityRole="header">
             What a page looks like
           </ThemedText>
-          <ThemedText themeColor="textSecondary">The two checks every course starts with, and two real entries as they appear in the guide.</ThemedText>
+          <ThemedText themeColor="textSecondary">The two checks every course starts with, plus two entries exactly as they appear in the guide.</ThemedText>
         </View>
         <Split>
           <Col>
