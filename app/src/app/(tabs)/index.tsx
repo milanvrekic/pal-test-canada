@@ -35,11 +35,26 @@ import { useTracker } from '@/lib/tracker';
 
 export function generateMetadata(): Metadata {
   return page('/', {
-    title: 'PAL Test Canada: free CFSC and CRFSC practice tests',
+    title: 'PAL test: free CFSC practice and readiness | PAL Test Canada',
     description:
-      'Free practice tests for the Canadian Firearms Safety Course and the restricted course. Every question is written from the handbook and reviewed by a certified instructor.',
+      "Find out if you're ready for the PAL test. Free practice for the Canadian Firearms Safety Course and restricted course, checked by a certified instructor.",
   });
 }
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: 'What is the PAL test?',
+    a: 'It is the exam taken as part of the Canadian Firearms Safety Course (CFSC) when applying for a PAL.',
+  },
+  {
+    q: "How can I tell if I'm ready for the PAL test?",
+    a: 'Take the free practice test and check the questions you miss against the handbook page references.',
+  },
+  {
+    q: 'Is there a test for the restricted course too?',
+    a: 'Yes. The site has a CRFSC practice test for the restricted course.',
+  },
+];
 
 const TOPICS_SHOWN = 5;
 const QUICK_SIZE = 10;
@@ -135,7 +150,7 @@ export default function Home() {
       <Split gap={Spacing.five} style={{ alignItems: 'center', paddingVertical: Spacing.three }}>
         <Col basis={420} grow={5} style={{ gap: Spacing.four }}>
           <ThemedText type="display" accessibilityRole="header">
-            Pass your PAL course the first time.
+            PAL test practice for the Canadian Firearms Safety Course
           </ThemedText>
           <ThemedText themeColor="textSecondary" style={{ fontSize: 18, lineHeight: 28, maxWidth: 520 }}>
             Practice tests for the CFSC and CRFSC, written from the student handbook and reviewed by a certified instructor. Free, with no
@@ -243,6 +258,17 @@ export default function Home() {
           />
         </Col>
       </Split>
+      <View style={{ gap: Spacing.three, maxWidth: 720 }}>
+        <ThemedText type="heading" accessibilityRole="header">
+          Common questions
+        </ThemedText>
+        {FAQ.map((f) => (
+          <View key={f.q} style={{ gap: Spacing.two }}>
+            <ThemedText type="smallBold">{f.q}</ThemedText>
+            <ThemedText style={{ fontSize: 17, lineHeight: 27 }}>{f.a}</ThemedText>
+          </View>
+        ))}
+      </View>
       {handoff}
     </Screen>
   );

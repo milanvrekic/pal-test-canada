@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { sourceLine } from '@/components/answer';
@@ -87,12 +88,14 @@ export function PracticeLanding({
   intro,
   sections,
   faq,
+  faqLinks,
 }: {
   title: string;
   intro: string;
   sections: { course: Course; heading: string; count: number }[];
-  /** Optional common questions, shown in the support page's FAQ style. `link` adds a button under the answer. */
-  faq?: { q: string; a: string; link?: { label: string; href: string } }[];
+  /** Optional common questions. `link` adds a button under one answer; `faqLinks` adds buttons after them all. */
+  faq?: { q: string; a: string; link?: { label: string; href: Href } }[];
+  faqLinks?: { label: string; href: Href }[];
 }) {
   return (
     <Screen>
@@ -159,6 +162,9 @@ export function PracticeLanding({
               <ThemedText style={{ fontSize: 17, lineHeight: 27 }}>{f.a}</ThemedText>
               {f.link ? <Button variant="secondary" label={f.link.label} href={f.link.href} /> : null}
             </View>
+          ))}
+          {faqLinks?.map((l) => (
+            <Button key={l.label} variant="secondary" label={l.label} href={l.href} />
           ))}
         </View>
       ) : null}
