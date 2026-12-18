@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { NextSteps } from '@/components/next-steps';
 import { ProvincePicker } from '@/components/province-picker';
-import { Card, Col, Screen, Split } from '@/components/ui';
+import { Card, Col, Eyebrow, Screen, Split } from '@/components/ui';
 import { SourceNote, SummaryCard, Tracker, provincesWithData, waitData } from '@/components/wait-times';
 import { Spacing } from '@/constants/theme';
 import { PROVINCES } from '@/features/wait/stats';
@@ -16,9 +16,9 @@ import { useProvince } from '@/lib/province';
 export function generateMetadata(): Metadata {
   const d = waitData();
   return page('/wait-times', {
-    title: 'PAL wait times in Canada: how long applicants report waiting | PAL Test Canada',
+    title: 'How long does it take to get a PAL? | PAL Test Canada',
     description: d.national
-      ? `Applicants report a typical wait of ${d.national.median} days for a new PAL, with half between ${d.national.p25} and ${d.national.p75} days. Track your own application.`
+      ? `Applicants report a typical wait of ${d.national.median} days for a new PAL, with half between ${d.national.p25} and ${d.national.p75} days. See the range and track your own application.`
       : 'How long applicants report waiting for a new PAL, by province, and a tracker for your own application.',
   });
 }
@@ -31,8 +31,9 @@ export default function WaitTimes() {
   return (
     <Screen width="wide">
       <View style={{ gap: Spacing.two }}>
+        <Eyebrow tone="signal">PAL wait times</Eyebrow>
         <ThemedText type="title" accessibilityRole="header">
-          PAL wait times
+          How long does it take to get a PAL?
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={{ maxWidth: 680 }}>
           How long people report waiting for a new firearms licence after they apply, and a tracker for yours. By law a first
@@ -131,6 +132,33 @@ export default function WaitTimes() {
             from {Math.min(...d.complicated.map((r) => r.days))} to {Math.max(...d.complicated.map((r) => r.days))} days.
           </ThemedText>
         ) : null}
+      </View>
+
+      <View style={{ gap: Spacing.two, maxWidth: 680 }}>
+        <ThemedText type="heading" accessibilityRole="header">
+          Questions
+        </ThemedText>
+        {d.national ? (
+          <View style={{ gap: Spacing.one }}>
+            <ThemedText type="bold">How long does it take to get a PAL?</ThemedText>
+            <ThemedText themeColor="textSecondary">
+              Applicants on this site report a typical wait of {d.national.median} days for a new PAL, with half waiting between{' '}
+              {d.national.p25} and {d.national.p75} days.
+            </ThemedText>
+          </View>
+        ) : null}
+        <View style={{ gap: Spacing.one }}>
+          <ThemedText type="bold">Where do these wait times come from?</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            They come from applicants who report their own wait. They are not an official processing time.
+          </ThemedText>
+        </View>
+        <View style={{ gap: Spacing.one }}>
+          <ThemedText type="bold">Can I track my own PAL application?</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            Yes. Use the tracker on this page to log your application and compare it to others.
+          </ThemedText>
+        </View>
       </View>
 
       <SourceNote total={d.total} first={d.first} last={d.last} />
