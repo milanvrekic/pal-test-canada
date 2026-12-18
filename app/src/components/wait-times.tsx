@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   linkBtn: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderWidth: 1, borderRadius: 999, minHeight: 40, paddingHorizontal: Spacing.three, justifyContent: 'center' },
+  chip: { borderWidth: 1, borderRadius: 8, minHeight: 40, paddingHorizontal: Spacing.three, justifyContent: 'center' },
 });
 
 export type { WaitRow };

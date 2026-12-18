@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   step: { gap: Spacing.two + 4, borderTopWidth: 1, paddingTop: Spacing.three },
   stepHead: { flexDirection: 'row', gap: Spacing.three },
   appTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  cta: { borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: 8 },
+  cta: { borderRadius: 8, paddingHorizontal: Spacing.three, paddingVertical: 8 },
   num: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   app: { gap: Spacing.two, borderRadius: Radius - 8, padding: Spacing.three },
   icon: { width: 48, height: 48, borderRadius: 11 },

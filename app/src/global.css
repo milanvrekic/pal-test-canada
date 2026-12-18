@@ -25,8 +25,8 @@
   descent-override: 20%;
   line-gap-override: 0%;
 }
-html, body { background-color: #F1F4F7; -webkit-font-smoothing: antialiased; }
-@media (prefers-color-scheme: dark) { html, body { background-color: #18191A; } }
+html, body { background-color: #F5F2EC; -webkit-font-smoothing: antialiased; }
+@media (prefers-color-scheme: dark) { html, body { background-color: #1A1816; } }
 
 /* The row of study-tool links under the site header (components/ui.tsx): phones only. Wider screens show the tools on Home. */
 [data-nav='tools'] { display: none !important; }

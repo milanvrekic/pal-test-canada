@@ -116,7 +116,7 @@ export default function Rules() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two },
-  choice: { borderWidth: 1, borderRadius: 16, paddingVertical: Spacing.three - 2, paddingHorizontal: Spacing.three + 2, gap: 2, minHeight: 56, justifyContent: 'center' },
+  choice: { borderWidth: 1, borderRadius: 8, paddingVertical: Spacing.three - 2, paddingHorizontal: Spacing.three + 2, gap: 2, minHeight: 56, justifyContent: 'center' },
   ruleHead: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start' },
   num: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   cite: { borderRadius: 12, paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, alignSelf: 'flex-start', marginLeft: 40 },

@@ -59,7 +59,7 @@ export function VerdictBar({
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, borderWidth: 1, borderRadius: 999, paddingVertical: Spacing.two, paddingLeft: Spacing.three, paddingRight: Spacing.two },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, borderWidth: 1, borderRadius: 12, paddingVertical: Spacing.two, paddingLeft: Spacing.three, paddingRight: Spacing.two },
   shadow: { boxShadow: '0 10px 30px -10px rgba(10, 11, 14, 0.25)' },
   verdict: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + 2, flex: 1, minWidth: 0 },
   badge: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

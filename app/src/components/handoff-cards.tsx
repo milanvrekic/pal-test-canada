@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   featured: { borderWidth: 1, borderRadius: Radius, padding: Spacing.four, gap: Spacing.three },
   featuredTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   featuredIcon: { width: 72, height: 72, borderRadius: 16 },
-  featuredCta: { borderRadius: 999, paddingVertical: 14, paddingHorizontal: Spacing.four, alignSelf: 'flex-start', minWidth: 200 },
+  featuredCta: { borderRadius: 8, paddingVertical: 14, paddingHorizontal: Spacing.four, alignSelf: 'flex-start', minWidth: 200 },
   moreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.one },
   // A rounded card, not a pill: the line wraps to two rows on phones, and a 999 radius turns that into a stadium.
   more: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three - 4, borderWidth: 1, borderRadius: RadiusControl, padding: Spacing.two + 2, paddingRight: Spacing.three, maxWidth: 420, flexShrink: 1 },

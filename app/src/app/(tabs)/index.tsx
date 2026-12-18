@@ -823,14 +823,14 @@ const styles = StyleSheet.create({
   tick: {
     flex: 1,
     height: 40,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segment: {
     flexDirection: 'row',
-    borderRadius: 20,
+    borderRadius: 10,
     padding: 4,
     gap: 4,
     maxWidth: 460,

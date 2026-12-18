@@ -1,37 +1,37 @@
 import { Platform } from 'react-native';
 
-// Light and friendly, Meta-style: soft blue-grey canvas, white cards, Meta-blue pill buttons, slate ink.
-// The logo mark uses the app icon's indigo. Not the Canada.ca look.
+// Field-manual look: warm off-white canvas, white cards, charcoal ink, one blaze (hunter) orange accent for actions,
+// links, progress and the logo mark. Squarish corners, no gradients. Not the Canada.ca look.
 export const Colors = {
   light: {
-    text: '#1C2B33',
-    textSecondary: '#465A69',
-    background: '#F1F4F7',
+    text: '#1F1D1A',
+    textSecondary: '#5B554D',
+    background: '#F5F2EC',
     backgroundElement: '#FFFFFF',
-    backgroundSelected: '#E7ECF0',
+    backgroundSelected: '#ECE7DE',
     /** Empty part of progress bars: dark enough to read against the page background. */
-    track: '#CDD5DD',
-    border: '#DEE3E9',
-    borderStrong: '#CBD2D9',
-    accent: '#0064E0',
-    accentDark: '#0053BA',
+    track: '#D9D2C6',
+    border: '#E4DED3',
+    borderStrong: '#D2CABC',
+    accent: '#C2410C',
+    accentDark: '#9A330A',
     onAccent: '#FFFFFF',
-    accentSoft: '#E6F0FD',
-    select: '#0064E0',
-    selectDark: '#0053BA',
-    selectBg: '#E6F0FD',
-    signal: '#0064E0',
+    accentSoft: '#FCEBDD',
+    select: '#26231F',
+    selectDark: '#141210',
+    selectBg: '#EEE9E1',
+    signal: '#C2410C',
     onSignal: '#FFFFFF',
-    signalBg: '#E6F0FD',
-    brand: '#5A4BD6',
+    signalBg: '#FCEBDD',
+    brand: '#E8590C',
     cover: '#FFFFFF',
-    onCover: '#1C2B33',
-    onCoverMuted: '#465A69',
+    onCover: '#1F1D1A',
+    onCoverMuted: '#5B554D',
     tintRed: '#FDEDEC',
-    tintBlue: '#E6F0FD',
+    tintBlue: '#E6ECEF',
     tintGreen: '#E4F5EA',
-    tintSand: '#FDF3E1',
-    tintLilac: '#EFEBFC',
+    tintSand: '#F5EBD8',
+    tintLilac: '#EEEAE2',
     success: '#13803D',
     successDark: '#0C672F',
     successBg: '#E4F5EA',
@@ -42,33 +42,33 @@ export const Colors = {
     warningBg: '#FDF3E1',
   },
   dark: {
-    text: '#E4E6EB',
-    textSecondary: '#B0B3B8',
-    background: '#18191A',
-    backgroundElement: '#242526',
-    backgroundSelected: '#3A3B3C',
-    track: '#4A4D50',
-    border: '#3A3B3C',
-    borderStrong: '#4E4F50',
-    accent: '#4C9AFF',
-    accentDark: '#2D7FEA',
-    onAccent: '#0B1A2E',
-    accentSoft: '#1B2C44',
-    select: '#4C9AFF',
-    selectDark: '#2D7FEA',
-    selectBg: '#1B2C44',
-    signal: '#4C9AFF',
-    onSignal: '#0B1A2E',
-    signalBg: '#1B2C44',
-    brand: '#7B6CF0',
-    cover: '#242526',
-    onCover: '#E4E6EB',
-    onCoverMuted: '#B0B3B8',
+    text: '#ECE8E2',
+    textSecondary: '#B8B1A7',
+    background: '#1A1816',
+    backgroundElement: '#252220',
+    backgroundSelected: '#36322E',
+    track: '#4A453F',
+    border: '#36322E',
+    borderStrong: '#4D4842',
+    accent: '#F2772E',
+    accentDark: '#FF9152',
+    onAccent: '#1A0E05',
+    accentSoft: '#3A2416',
+    select: '#F2772E',
+    selectDark: '#FF9152',
+    selectBg: '#3A2416',
+    signal: '#F2772E',
+    onSignal: '#1A0E05',
+    signalBg: '#3A2416',
+    brand: '#E8590C',
+    cover: '#252220',
+    onCover: '#ECE8E2',
+    onCoverMuted: '#B8B1A7',
     tintRed: '#3A1D1C',
-    tintBlue: '#1B2C44',
+    tintBlue: '#1E2A30',
     tintGreen: '#173024',
     tintSand: '#33291A',
-    tintLilac: '#272240',
+    tintLilac: '#2C2925',
     success: '#4ADE80',
     successDark: '#86EFAC',
     successBg: '#173024',
@@ -97,7 +97,7 @@ export const Fonts = {
 export const TINTS = ['tintRed', 'tintBlue', 'tintGreen', 'tintSand', 'tintLilac'] as const;
 
 /** Soft card shadow (React Native 0.76+ supports boxShadow on all platforms). */
-export const Shadow = { boxShadow: '0 1px 2px rgba(28, 43, 51, 0.06), 0 8px 24px -6px rgba(28, 43, 51, 0.10)' } as const;
+export const Shadow = { boxShadow: '0 1px 2px rgba(31, 29, 26, 0.06), 0 8px 24px -6px rgba(31, 29, 26, 0.08)' } as const;
 
 /** Frosted glass on the web (Liquid Glass-style); a solid translucent fill elsewhere. */
 export const Glass = web
@@ -110,6 +110,6 @@ export const MaxContentWidth = 720;
 /** Pages laid out in columns on desktop (home, drills, wait times). */
 export const MaxWideWidth = 1120;
 /** Cards and panels. */
-export const Radius = 24;
+export const Radius = 12;
 /** Buttons, inputs, answer rows. */
-export const RadiusControl = 16;
+export const RadiusControl = 8;

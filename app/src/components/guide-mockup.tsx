@@ -42,7 +42,7 @@ export function GuideMockup() {
 }
 
 const styles = StyleSheet.create({
-  stage: { height: 150, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  stage: { height: 150, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   back: { position: 'absolute', left: '18%', top: 22 },
   front: { position: 'absolute', left: '42%', top: 14 },
   sheet: { width: 150, borderRadius: 10, padding: 12, gap: 7 },

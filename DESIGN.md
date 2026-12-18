@@ -1,6 +1,6 @@
 # PAL Test Canada design system
 
-Look: official and trustworthy, but clearly an **independent** study aid. The inspiration is the Canada Soccer rebrand: red, charcoal, white and a bold, wide wordmark. The friendly quiz layer comes from soft cards, pastel topic tiles and pill buttons.
+Look: a field manual from an outdoor brand. Warm off-white paper, charcoal ink, white cards and one blaze (hunter) orange accent. It is clearly an **independent** study aid. Orange reads as safety and the outdoors and ties the app to Huntable. Avoid the "AI app" tells: no indigo or violet, no gradients, no blue-grey neutrals, no pill-shaped buttons and no emoji icons.
 
 ## Never imply government affiliation
 - No maple leaf, flag, coat of arms or "Government of Canada" style mark. The logo is a red rounded square with a white check, next to the "PAL Test Canada" wordmark.
@@ -10,22 +10,25 @@ Look: official and trustworthy, but clearly an **independent** study aid. The in
 ## Tokens (`app/src/constants/theme.ts`)
 | Role | Light | Use |
 | --- | --- | --- |
-| `signal` | `#C8281E` Canadian red | Brand mark, eyebrows, links, progress, and the single main action per screen (Start exam, Start tracking) |
-| `accent` | `#2B2B2F` charcoal | Structure: Next/Finish buttons, selected states (course picker, selected answer) |
-| `cover` | `#232326` | Dark stat panels (readiness, results) |
-| `background` / `backgroundElement` | `#F6F6F4` / `#FFFFFF` | Canvas / cards |
-| `tint*` | red, blue, green, sand, lilac | Topic tiles and stat bands, rotated in that order |
-| `success` / `danger` | `#1D7542` / `#B3261E` | Answer feedback only |
+| `accent` / `signal` | `#C2410C` blaze orange | Buttons, links, progress and the main action. Darker than the mark so white text and links pass AA (5.2:1 on white). |
+| `brand` | `#E8590C` | Logo mark, app icon tile, Android icon background and splash glyph |
+| `select` | `#26231F` charcoal | Selected states (selected answer). Never orange or red, because danger red means "wrong". |
+| `text` / `textSecondary` | `#1F1D1A` / `#5B554D` | Warm charcoal ink |
+| `background` / `backgroundElement` | `#F5F2EC` / `#FFFFFF` | Warm paper canvas / cards |
+| `tint*` | red, blue, green, sand, stone | Topic tiles and stat bands |
+| `success` / `danger` | `#13803D` / `#D42A1F` | Answer feedback only |
 
-Red marks the brand and the main action. It is never used for a selected state, because danger red already means "wrong".
+Dark mode uses the same roles on warm near-black (`#1A1816`, cards `#252220`) with a lighter orange (`#F2772E`) and dark text on it.
+
+Icons are drawn by `tools/icons/make-icons.py` (flat orange tile, white glyph). The Play feature graphic source is `store/play/feature-graphic.svg`.
 
 ## Type
-- Headings and numbers: **Archivo Expanded** (Archivo at width 125). ExtraBold is used for title and stat, Bold for heading. The static files are in `app/assets/fonts` and `app/public/fonts`, licensed under the OFL.
+- Headings, numbers and body: **Geist** (variable font on the web, static files on native). The wordmark is **Khand** Bold, uppercase, as in the other portfolio apps. Fonts are in `app/assets/fonts` and `app/public/fonts`, licensed under the OFL.
 - Body and question text: the platform font, 16/24. Questions are 21/29 semibold, and guide paragraphs are 17/28.
 - Eyebrows: 12px, uppercase, letter-spaced 1.2.
 
 ## Shape and space
-- Radius: cards 20, controls and answer rows 14, buttons are pills (999).
+- Radius: cards 12, controls and answer rows 8, buttons 8. Only small badges and letter chips stay fully round.
 - Cards are white with a soft `Shadow` and no border. Spacing steps are 4/8/16/24/32/64.
 - Layout: reading pages are 720 wide. Home, drills and wait times use 1120 with `Split`/`Col`, which is pure flex wrapping, so pages render the same on the server.
 - Quiz and drills pin Next in `Screen bottomBar` and hide the footer.
