@@ -68,7 +68,7 @@ export function Mnemonic({ id, tint, layout = 'grid' }: { id: MnemonicId; tint: 
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: 16, padding: Spacing.three, gap: Spacing.three },
+  wrap: { borderRadius: 10, padding: Spacing.three, gap: Spacing.three },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: Spacing.two },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   step: { flexGrow: 1, flexBasis: 150, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.two },

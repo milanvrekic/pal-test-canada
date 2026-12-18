@@ -42,7 +42,7 @@ export function DateField({
       color: theme.text,
       background: theme.background,
       border: `1px solid ${invalid ? theme.danger : theme.border}`,
-      borderRadius: 16,
+      borderRadius: 8,
       padding: '12px 16px',
       minHeight: 48,
       boxSizing: 'border-box',

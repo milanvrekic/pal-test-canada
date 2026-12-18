@@ -500,17 +500,17 @@ function Recite({ drill, onBack }: { drill: PracticalDrill; onBack: () => void }
 }
 
 const styles = StyleSheet.create({
-  seg: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 4, alignSelf: 'flex-start', marginTop: Spacing.two },
-  segItem: { borderRadius: 999, paddingHorizontal: Spacing.three + 2, minHeight: 38, justifyContent: 'center' },
+  seg: { flexDirection: 'row', borderRadius: 10, padding: 4, gap: 4, alignSelf: 'flex-start', marginTop: Spacing.two },
+  segItem: { borderRadius: 6, paddingHorizontal: Spacing.three + 2, minHeight: 38, justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Spacing.three, minHeight: 36, justifyContent: 'center' },
   meta: { flexDirection: 'row', justifyContent: 'space-between' },
-  card: { borderWidth: 1, borderRadius: 28, padding: Spacing.five, minHeight: 320, justifyContent: 'center' },
+  card: { borderWidth: 1, borderRadius: 12, padding: Spacing.five, minHeight: 320, justifyContent: 'center' },
   stepRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start' },
   back: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
   slot: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, borderWidth: 1.5, borderRadius: RadiusControl, paddingVertical: Spacing.two + 4, paddingHorizontal: Spacing.three, minHeight: 56 },
   num: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: -2 },
   tile: { borderWidth: 1, borderRadius: RadiusControl, paddingVertical: Spacing.three - 2, paddingHorizontal: Spacing.three + 4, minHeight: 56, justifyContent: 'center', gap: 2 },
-  result: { borderRadius: 24, padding: Spacing.four, gap: Spacing.two },
+  result: { borderRadius: 12, padding: Spacing.four, gap: Spacing.two },
   cite: { borderRadius: 12, paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, alignSelf: 'flex-start' },
 });

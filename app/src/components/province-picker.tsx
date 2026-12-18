@@ -49,5 +49,5 @@ export function ProvincePicker({ label = 'Your province', hint }: { label?: stri
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderWidth: 1, borderRadius: 999, minWidth: 48, minHeight: 40, paddingHorizontal: Spacing.two + 4, alignItems: 'center', justifyContent: 'center' },
+  chip: { borderWidth: 1, borderRadius: 8, minWidth: 48, minHeight: 40, paddingHorizontal: Spacing.two + 4, alignItems: 'center', justifyContent: 'center' },
 });

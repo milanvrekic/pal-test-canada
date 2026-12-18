@@ -160,7 +160,7 @@ export default function Flashcards() {
 
 const styles = StyleSheet.create({
   seg: { flexDirection: 'row', gap: Spacing.two },
-  segItem: { borderRadius: 999, paddingHorizontal: Spacing.three + 4, minHeight: 40, justifyContent: 'center' },
+  segItem: { borderRadius: 8, paddingHorizontal: Spacing.three + 4, minHeight: 40, justifyContent: 'center' },
   meta: { flexDirection: 'row', justifyContent: 'space-between' },
-  card: { borderWidth: 1, borderRadius: 28, padding: Spacing.five, minHeight: 300, justifyContent: 'center' },
+  card: { borderWidth: 1, borderRadius: 12, padding: Spacing.five, minHeight: 300, justifyContent: 'center' },
 });

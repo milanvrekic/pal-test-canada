@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   navInner: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 60 },
   brand: { paddingVertical: Spacing.two },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  mark: { borderRadius: 11, width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
+  mark: { borderRadius: 6, width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   markText: { fontFamily: Fonts.display, fontSize: 14, lineHeight: 18, letterSpacing: 0.4 },
   wordmark: { fontFamily: Fonts.logo, fontWeight: Platform.OS === 'web' ? '700' : undefined, fontSize: 22, lineHeight: 22, letterSpacing: 0.4, textTransform: 'uppercase' },
   /** Khand's line box is tall (ascent 1.05em, descent 0.48em). On iOS a lineHeight below that keeps the baseline pinned
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   navLinks: { flexDirection: 'row' },
   toolsRow: { width: '100%' },
   toolsInner: { gap: Spacing.two, paddingBottom: Spacing.two },
-  toolLink: { borderRadius: 999, paddingHorizontal: Spacing.three, minHeight: 36, justifyContent: 'center', display: 'flex' },
+  toolLink: { borderRadius: 8, paddingHorizontal: Spacing.three, minHeight: 36, justifyContent: 'center', display: 'flex' },
   navLink: { paddingVertical: Spacing.two, paddingHorizontal: 6, minHeight: 44, justifyContent: 'center' },
   scroll: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Spacing.three, paddingTop: Spacing.four },
   column: { width: '100%', gap: Spacing.four },
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
   notice: { borderRadius: RadiusControl, borderLeftWidth: 4, paddingVertical: Spacing.two + 2, paddingHorizontal: Spacing.three },
   button: {
     minHeight: 50,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two,

@@ -27,7 +27,7 @@ export function ScenePhoto({ scene }: { scene: Scene }) {
 }
 
 const styles = StyleSheet.create({
-  frame: { borderRadius: 16, overflow: 'hidden', aspectRatio: 16 / 9, width: '100%' },
+  frame: { borderRadius: 12, overflow: 'hidden', aspectRatio: 16 / 9, width: '100%' },
   img: { width: '100%', height: '100%' },
   badge: { position: 'absolute', top: 10, left: 10, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
 });

@@ -78,9 +78,9 @@ export function TryScene() {
 const styles = StyleSheet.create({
   // No card around the demo: the photo and the answers sit on the page, so the answers are the only boxes.
   card: { gap: Spacing.three + 4 },
-  photo: { width: '100%', aspectRatio: 16 / 9, overflow: 'hidden', borderRadius: 20 },
+  photo: { width: '100%', aspectRatio: 16 / 9, overflow: 'hidden', borderRadius: 12 },
   fill: { width: '100%', height: '100%' },
   tag: { position: 'absolute', top: Spacing.three, left: Spacing.three, borderRadius: 999, paddingHorizontal: Spacing.two + 4, paddingVertical: Spacing.one },
   body: { gap: Spacing.three },
-  result: { borderRadius: 16, padding: Spacing.three, flexDirection: 'row' },
+  result: { borderRadius: 10, padding: Spacing.three, flexDirection: 'row' },
 });

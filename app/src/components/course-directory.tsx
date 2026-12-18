@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.two },
   action: {
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: 8,
     paddingHorizontal: Spacing.three,
     minHeight: 40,
     justifyContent: "center",
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.two },
   chip: {
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: 8,
     paddingHorizontal: Spacing.three,
     minHeight: 40,
     justifyContent: "center",
