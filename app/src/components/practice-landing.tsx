@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { sourceLine } from '@/components/answer';
@@ -86,10 +87,14 @@ export function PracticeLanding({
   title,
   intro,
   sections,
+  faq,
+  faqLinks,
 }: {
   title: string;
   intro: string;
   sections: { course: Course; heading: string; count: number }[];
+  faq?: { q: string; a: string }[];
+  faqLinks?: { label: string; href: Href }[];
 }) {
   return (
     <Screen>
@@ -145,6 +150,22 @@ export function PracticeLanding({
         <Button variant="secondary" label="Spot the mistake" href="/spot" />
         <Button variant="secondary" label="What to expect on test day" href="/guides/exam-day" />
       </Card>
+      {faq?.length ? (
+        <View style={{ gap: Spacing.three }}>
+          <ThemedText type="heading" accessibilityRole="header">
+            Common questions
+          </ThemedText>
+          {faq.map((f) => (
+            <View key={f.q} style={{ gap: Spacing.two }}>
+              <ThemedText type="smallBold">{f.q}</ThemedText>
+              <ThemedText style={{ fontSize: 17, lineHeight: 27 }}>{f.a}</ThemedText>
+            </View>
+          ))}
+          {faqLinks?.map((l) => (
+            <Button key={l.label} variant="secondary" label={l.label} href={l.href} />
+          ))}
+        </View>
+      ) : null}
       <HandoffCards placement="guide" title="After your course" />
     </Screen>
   );
