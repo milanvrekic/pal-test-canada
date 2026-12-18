@@ -93,7 +93,8 @@ export function PracticeLanding({
   title: string;
   intro: string;
   sections: { course: Course; heading: string; count: number }[];
-  faq?: { q: string; a: string }[];
+  /** Optional common questions. `link` adds a button under one answer; `faqLinks` adds buttons after them all. */
+  faq?: { q: string; a: string; link?: { label: string; href: Href } }[];
   faqLinks?: { label: string; href: Href }[];
 }) {
   return (
@@ -159,6 +160,7 @@ export function PracticeLanding({
             <View key={f.q} style={{ gap: Spacing.two }}>
               <ThemedText type="smallBold">{f.q}</ThemedText>
               <ThemedText style={{ fontSize: 17, lineHeight: 27 }}>{f.a}</ThemedText>
+              {f.link ? <Button variant="secondary" label={f.link.label} href={f.link.href} /> : null}
             </View>
           ))}
           {faqLinks?.map((l) => (
