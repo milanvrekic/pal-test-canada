@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
@@ -176,9 +177,22 @@ export function Tracker({ national }: { national: WaitSummary | null }) {
             {error}
           </ThemedText>
         ) : null}
+        {/* One main action; the shortcut and the checklist are quieter links so the three don't compete. */}
         <Button variant="signal" label="Start tracking" onPress={() => save(draft.trim())} />
-        <Button variant="secondary" label="I sent it today" onPress={() => save(day)} />
-        <Button variant="secondary" label="Not sent yet? Application checklist" href="/apply" />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.four }}>
+          <Pressable accessibilityRole="button" onPress={() => save(day)} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <ThemedText type="smallBold" themeColor="accent">
+              I sent it today
+            </ThemedText>
+          </Pressable>
+          <Link href="/apply" asChild>
+            <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }}>
+              <ThemedText type="smallBold" themeColor="accent">
+                Not sent yet? Application checklist
+              </ThemedText>
+            </Pressable>
+          </Link>
+        </View>
       </Card>
     );
   }

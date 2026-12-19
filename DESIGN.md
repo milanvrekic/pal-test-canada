@@ -39,5 +39,8 @@ Icons are drawn by `tools/icons/make-icons.py` (flat orange tile, white glyph). 
   - `Card`, `LinkCard`, `Eyebrow`, `Notice`
   - `Button`, with variants `signal`, `primary` and `secondary`
   - `ProgressBar`, `Ring`
+- `course-picker.tsx`: `CoursePicker`, the only CFSC/CRFSC control. Segmented, selected part white with charcoal text. `collapsible` shrinks it to a line with Change once the learner has history; `compact` drops the sub-labels.
+- `photo-zoom.tsx`: `PhotoZoom`, tap a scene photo to see it full screen (pinch to zoom on iOS).
+- `study-guide-promo.tsx`: `StudyGuidePromo`, the website's study guide card. Renders nothing in the apps (email capture is web only).
 - `answer.tsx`: `AnswerOption` (letter chip, then ✓ or ✕ plus a text note after answering), `Feedback` (coloured left edge plus a Source chip), and `sourceLine()`, which is the single citation format.
 - With `Link asChild`, pass a flattened style object, never an array, because Slot drops arrays.

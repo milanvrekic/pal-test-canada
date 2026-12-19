@@ -248,10 +248,19 @@ export function topicStats(questions: readonly Question[], progress: Progress, c
   });
 }
 
+/**
+ * The one order for "weakest first", shared by Up next, the Readiness card and the topic list, so they always name the
+ * same topic: lowest accuracy, then the topic with more answers behind that score, then the bigger topic, then by name.
+ * Topics with no answers yet sort last.
+ */
+export function compareTopics(a: TopicStat, b: TopicStat): number {
+  return (a.accuracy ?? 2) - (b.accuracy ?? 2) || b.answered - a.answered || b.total - a.total || a.topic.localeCompare(b.topic);
+}
+
 export function weakTopics(stats: readonly TopicStat[]): TopicStat[] {
   return stats
     .filter((s) => s.answered >= MIN_ANSWERS_FOR_TOPIC && s.accuracy !== null && s.accuracy < PASS_MARK)
-    .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0));
+    .sort(compareTopics);
 }
 
 export const examScore = (e: ExamRecord): number => (e.total ? e.correct / e.total : 0);

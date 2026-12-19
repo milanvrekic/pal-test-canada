@@ -7,6 +7,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { HandoffCards } from '@/components/handoff-cards';
+import { PhotoZoom } from '@/components/photo-zoom';
 import { ThemedText } from '@/components/themed-text';
 import { AnswerOption, Feedback, sourceLine } from '@/components/answer';
 import { VerdictBar } from '@/components/verdict-bar';
@@ -182,13 +183,15 @@ function SpotSession({ onRestart }: { onRestart: () => void }) {
 
       <Split gap={Spacing.four}>
         <Col basis={480} grow={3}>
-          <View style={[styles.scene, { borderColor: theme.border }]} accessibilityRole="image" accessibilityLabel={d.alt ?? `Scene ${index + 1}`}>
-            {d.photo && drillPhotos[d.photo] ? (
-              <Image source={drillPhotos[d.photo]} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
-            ) : (
-              <SvgXml xml={d.scene} width="100%" height="100%" />
-            )}
-          </View>
+          <PhotoZoom source={d.photo ? drillPhotos[d.photo] : undefined} label={d.alt ?? `Scene ${index + 1}`}>
+            <View style={[styles.scene, { borderColor: theme.border }]} accessibilityRole="image" accessibilityLabel={d.alt ?? `Scene ${index + 1}`}>
+              {d.photo && drillPhotos[d.photo] ? (
+                <Image source={drillPhotos[d.photo]} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
+              ) : (
+                <SvgXml xml={d.scene} width="100%" height="100%" />
+              )}
+            </View>
+          </PhotoZoom>
         </Col>
         <Col basis={340} grow={2} style={{ gap: Spacing.three }}>
           <ThemedText type="subheading" accessibilityRole="header" style={{ fontSize: 21, lineHeight: 29 }}>

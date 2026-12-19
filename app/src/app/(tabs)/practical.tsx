@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { sourceLine } from '@/components/answer';
 import { HandoffCards } from '@/components/handoff-cards';
 import { ThemedText } from '@/components/themed-text';
+import { CoursePicker } from '@/components/course-picker';
 import { Button, Card, Col, Eyebrow, ProgressBar, Screen, Split } from '@/components/ui';
 import { RadiusControl, Spacing } from '@/constants/theme';
 import { recordDrill, shuffle } from '@/features/quiz/engine';
@@ -28,7 +29,8 @@ export function generateMetadata(): Metadata {
 type Phase = { kind: 'cards' } | { kind: 'pick' } | { kind: 'order'; drill: PracticalDrill } | { kind: 'recite'; drill: PracticalDrill };
 
 export default function Practical() {
-  const [phase, setPhase] = useState<Phase>({ kind: 'cards' });
+  // Opens on the drills, the mode that counts toward readiness; the say-it-out-loud cards are the warm-up next to it.
+  const [phase, setPhase] = useState<Phase>({ kind: 'pick' });
   // The readiness card links straight to a drill (?drill=id), or to the list of drills (?mode=pick). In an effect, not
   // during render, so the pre-rendered web page (which has no query) and the first render in the browser agree.
   // The query is cleared once used: the app keeps this tab mounted, so a second tap on the same link would otherwise
@@ -54,12 +56,12 @@ function ModeSwitch({ mode, onCards, onPick }: { mode: 'cards' | 'pick'; onCards
     <View style={[styles.seg, { backgroundColor: theme.backgroundSelected }]} accessibilityRole="tablist">
       {(
         [
-          ['cards', 'Flashcards', onCards],
           ['pick', 'Put steps in order', onPick],
+          ['cards', 'Say it out loud', onCards],
         ] as const
       ).map(([id, label, go]) => (
         <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: mode === id }} aria-selected={mode === id} onPress={go} style={[styles.segItem, mode === id ? { backgroundColor: theme.backgroundElement } : null]}>
-          <ThemedText type="smallBold" themeColor={mode === id ? 'accent' : 'textSecondary'}>
+          <ThemedText type="smallBold" themeColor={mode === id ? 'text' : 'textSecondary'}>
             {label}
           </ThemedText>
         </Pressable>
@@ -71,17 +73,15 @@ function ModeSwitch({ mode, onCards, onPick }: { mode: 'cards' | 'pick'; onCards
 /** Flip cards: the situation as a question on the front, the steps in order on the back. */
 function DrillCards({ onOrder, onPick }: { onOrder: (d: PracticalDrill) => void; onPick: () => void }) {
   const theme = useTheme();
-  // Starts on the course picked on Home; "All" and the other course are one tap away.
-  const [homeCourse] = useCourse();
-  const [picked, setCourse] = useState<'all' | 'cfsc' | 'crfsc' | null>(null);
-  const course = picked ?? homeCourse;
+  // The same course as the rest of the app, picked with the same control.
+  const [course] = useCourse();
   const [deck, setDeck] = useState<PracticalDrill[] | null>(null);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [known, setKnown] = useState(0);
   // Shuffle after mount so the pre-rendered page and the app agree.
   useEffect(() => {
-    setDeck(shuffle(practicalDrills.filter((d) => course === 'all' || d.course === course)));
+    setDeck(shuffle(practicalDrills.filter((d) => d.course === course)));
     setI(0);
     setFlipped(false);
     setKnown(0);
@@ -108,15 +108,10 @@ function DrillCards({ onOrder, onPick }: { onOrder: (d: PracticalDrill) => void;
           Say the steps out loud, in order, then flip the card to check. The practical test is where most marks are lost.
         </ThemedText>
         <ModeSwitch mode="cards" onCards={() => {}} onPick={onPick} />
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          {(['all', 'cfsc', 'crfsc'] as const).map((c) => (
-            <Pressable key={c} accessibilityRole="radio" accessibilityState={{ checked: course === c }} aria-checked={course === c} onPress={() => setCourse(c)} style={[styles.chip, course === c ? { backgroundColor: theme.accent, borderColor: theme.accent } : { borderColor: theme.borderStrong }]}>
-              <ThemedText type="smallBold" style={{ color: course === c ? theme.onAccent : theme.text }}>
-                {c === 'all' ? 'All' : c === 'cfsc' ? 'Non-restricted' : 'Restricted'}
-              </ThemedText>
-            </Pressable>
-          ))}
-        </View>
+        <CoursePicker compact />
+        <ThemedText type="small" themeColor="textSecondary">
+          A warm-up: readiness counts the Put steps in order drill, run with no wrong pick.
+        </ThemedText>
       </View>
 
       {practicalDrills.length === 0 ? (
@@ -144,7 +139,7 @@ function DrillCards({ onOrder, onPick }: { onOrder: (d: PracticalDrill) => void;
               haptic.tap();
               setFlipped(!flipped);
             }}
-            style={({ pressed }) => [styles.card, { backgroundColor: flipped ? theme.backgroundElement : theme.tintBlue, borderColor: theme.border }, pressed ? { transform: [{ scale: 0.99 }] } : null]}>
+            style={({ pressed }) => [styles.card, { backgroundColor: flipped ? theme.backgroundElement : theme.tintSand, borderColor: theme.border }, pressed ? { transform: [{ scale: 0.99 }] } : null]}>
             {flipped ? (
               <View style={{ gap: Spacing.three }}>
                 <ThemedText type="eyebrow" themeColor="textSecondary">
@@ -233,6 +228,7 @@ function DrillCards({ onOrder, onPick }: { onOrder: (d: PracticalDrill) => void;
 function Picker({ onPick, onCards }: { onPick: (d: PracticalDrill) => void; onCards: () => void }) {
   const theme = useTheme();
   const { progress } = useProgress();
+  const [mine] = useCourse();
   return (
     <Screen width="wide">
       <View style={{ gap: Spacing.two }}>
@@ -242,7 +238,8 @@ function Picker({ onPick, onCards }: { onPick: (d: PracticalDrill) => void; onCa
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={{ fontSize: 18, lineHeight: 27, maxWidth: 680 }}>
           The practical test is where most marks are lost. Pick a situation, put the steps in the right order, then say them out
-          loud from memory. Do it with a real (unloaded) firearm only under an instructor.
+          loud from memory. Do it with a real (unloaded) firearm only under an instructor. Each situation you run with no wrong
+          pick counts toward your readiness.
         </ThemedText>
         <ModeSwitch mode="pick" onCards={onCards} onPick={() => {}} />
       </View>
@@ -255,7 +252,8 @@ function Picker({ onPick, onCards }: { onPick: (d: PracticalDrill) => void; onCa
           </ThemedText>
         </Card>
       ) : null}
-      {(['cfsc', 'crfsc'] as const).map((course) => {
+      {/* The learner's own course first. */}
+      {(mine === 'crfsc' ? (['crfsc', 'cfsc'] as const) : (['cfsc', 'crfsc'] as const)).map((course) => {
         const list = practicalDrills.filter((d) => d.course === course);
         if (!list.length) return null;
         return (
@@ -351,7 +349,8 @@ function OrderDrill({ drill, onBack, onRecite }: { drill: PracticalDrill; onBack
       </View>
 
       <View style={{ gap: Spacing.two }}>
-        {drill.steps.map((step, i) => {
+        {/* Placed steps plus the one being looked for: empty slots for later steps would push the choices below the fold. */}
+        {drill.steps.slice(0, Math.min(placed.length + 1, drill.steps.length)).map((step, i) => {
           const isPlaced = i < placed.length;
           return (
             <View key={step} style={[styles.slot, isPlaced ? { borderColor: theme.success, backgroundColor: theme.successBg } : { borderColor: theme.border, borderStyle: 'dashed' }]}>
@@ -361,7 +360,7 @@ function OrderDrill({ drill, onBack, onRecite }: { drill: PracticalDrill; onBack
                 </ThemedText>
               </View>
               <ThemedText style={{ flex: 1 }} themeColor={isPlaced ? 'text' : 'textSecondary'}>
-                {isPlaced ? step : i === placed.length ? 'What comes next?' : ''}
+                {isPlaced ? step : `Step ${i + 1} of ${drill.steps.length}: what comes next?`}
               </ThemedText>
             </View>
           );
@@ -501,9 +500,7 @@ function Recite({ drill, onBack }: { drill: PracticalDrill; onBack: () => void }
 
 const styles = StyleSheet.create({
   seg: { flexDirection: 'row', borderRadius: 10, padding: 4, gap: 4, alignSelf: 'flex-start', marginTop: Spacing.two },
-  segItem: { borderRadius: 6, paddingHorizontal: Spacing.three + 2, minHeight: 38, justifyContent: 'center' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Spacing.three, minHeight: 36, justifyContent: 'center' },
+  segItem: { borderRadius: 6, paddingHorizontal: Spacing.three + 2, minHeight: 44, justifyContent: 'center' },
   meta: { flexDirection: 'row', justifyContent: 'space-between' },
   card: { borderWidth: 1, borderRadius: 12, padding: Spacing.five, minHeight: 320, justifyContent: 'center' },
   stepRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start' },

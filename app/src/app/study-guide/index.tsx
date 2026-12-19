@@ -38,7 +38,7 @@ export default function StudyGuideLanding() {
               Every PAL test fact, on a few printable pages
             </ThemedText>
             <ThemedText themeColor="textSecondary" style={{ fontSize: 19, lineHeight: 29 }}>
-              {guideStats.facts} key facts for the CFSC and CRFSC, grouped by topic, each with the handbook page to read more.
+              {guideStats.facts} key facts for the CFSC and CRFSC, the one behind each practice question, grouped by topic, each with the handbook page to read more.
               Study on screen or print it for the night before.
             </ThemedText>
           </View>

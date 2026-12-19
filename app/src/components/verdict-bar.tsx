@@ -19,6 +19,7 @@ export function VerdictBar({
   label,
   onPress,
   disabled,
+  onPrevious,
 }: {
   verdict: 'correct' | 'wrong' | null;
   hint: string;
@@ -26,6 +27,8 @@ export function VerdictBar({
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Exams only: go back a question. */
+  onPrevious?: () => void;
 }) {
   const theme = useTheme();
   const good = verdict === 'correct';
@@ -37,6 +40,11 @@ export function VerdictBar({
   const tone = verdict ? (good ? { backgroundColor: `${theme.successBg}E6`, borderColor: `${theme.success}55` } : { backgroundColor: `${theme.dangerBg}E6`, borderColor: `${theme.danger}55` }) : { backgroundColor: `${theme.backgroundElement}E6`, borderColor: theme.border };
   return (
     <View style={[styles.pill, tone, Glass, styles.shadow]}>
+      {onPrevious ? (
+        <View style={styles.previous}>
+          <Button variant="secondary" label="Previous" onPress={onPrevious} />
+        </View>
+      ) : null}
       {verdict ? (
         <View style={[styles.verdict, styles.verdictKeep]}>
           <View style={[styles.badge, { backgroundColor: good ? theme.success : theme.danger }]}>
@@ -46,6 +54,9 @@ export function VerdictBar({
             {good ? 'Nice work' : 'Not quite'}
           </ThemedText>
         </View>
+      ) : onPrevious ? (
+        // With Previous on the left there is no room for the hint on a phone; the selected answer already shows it.
+        <View style={{ flex: 1 }} />
       ) : (
         <ThemedText type="smallBold" themeColor="textSecondary" style={styles.verdict} numberOfLines={1}>
           {hint}
@@ -67,5 +78,6 @@ const styles = StyleSheet.create({
   // The verdict ("Nice work") keeps its full width; on narrow windows (iPhone Duo's outer display beside the tab
   // rail) the button gives way first, down to a comfortable tap size.
   verdictKeep: { flexShrink: 0, flexBasis: 'auto' },
+  previous: { width: 120, flexShrink: 1, minWidth: 96 },
   button: { width: 170, flexShrink: 1, minWidth: 120 },
 });

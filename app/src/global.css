@@ -28,9 +28,11 @@
 html, body { background-color: #F5F2EC; -webkit-font-smoothing: antialiased; }
 @media (prefers-color-scheme: dark) { html, body { background-color: #1A1816; } }
 
-/* The row of study-tool links under the site header (components/ui.tsx): phones only. Wider screens show the tools on Home. */
+/* The study-tool links (components/ui.tsx): a scrolling row under the site header below 1000px, links in the header itself
+   from 1000px. */
 [data-nav='tools'] { display: none !important; }
-@media (max-width: 699px) { [data-nav='tools'] { display: flex !important; } }
+@media (max-width: 999px) { [data-nav='tools'] { display: flex !important; } }
+@media (max-width: 999px) { [data-nav='wide'] { display: none !important; } }
 
 /*
  * Printing (the study guide's "Print or save as PDF", and any page). On screen the page scrolls inside a full-height

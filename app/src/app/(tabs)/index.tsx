@@ -2,7 +2,7 @@ import { Link, type Href, useFocusEffect } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 
 import { page } from '@/lib/seo';
-import { type ReactNode, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -11,10 +11,13 @@ import { HandoffCards } from '@/components/handoff-cards';
 import { TryScene } from '@/components/try-scene';
 import { ThemedText } from '@/components/themed-text';
 import { APP_LAYOUT, Button, Col, Ring, Screen, Split } from '@/components/ui';
-import { Radius, RadiusControl, Shadow, Spacing } from '@/constants/theme';
+import { CoursePicker } from '@/components/course-picker';
+import { StudyGuidePromo } from '@/components/study-guide-promo';
+import { Radius, Spacing } from '@/constants/theme';
 import {
   type Course,
   EXAM_SIZE,
+  compareTopics,
   PASS_MARK,
   READY_EXAMS,
   READY_MARK,
@@ -61,11 +64,6 @@ const QUICK_SIZE = 10;
 const MOCK_MINUTES = 60;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-const COURSES: { id: Course; label: string; sub: string }[] = [
-  { id: 'cfsc', label: 'CFSC', sub: 'Non-restricted' },
-  { id: 'crfsc', label: 'CRFSC', sub: 'Restricted' },
-];
-
 type TopicStat = ReturnType<typeof topicStats>[number];
 type ExamLite = { correct: number; total: number };
 
@@ -76,7 +74,7 @@ type ExamLite = { correct: number; total: number };
 export default function Home() {
   const t = useTheme();
   const androidBrowser = useAndroidBrowser();
-  const [course, setCourse] = useCourse();
+  const [course] = useCourse();
   const unfinished = useUnfinished(course);
   const [allTopics, setAllTopics] = useState(false);
   const { progress, loaded } = useProgress();
@@ -91,25 +89,26 @@ export default function Home() {
   const ready = readiness(questions, progress, course, { drills: practicalDrills, spotScenes: drills.length });
   const exams = progress.exams.filter((e) => e.course === course);
   const hasHistory = stats.some((s) => s.seen > 0) || exams.length > 0 || !!progress.spot || Object.keys(progress.drills ?? {}).length > 0;
-  // Weakest first once there is history; biggest first before that.
-  const sorted = [...stats].sort((a, b) =>
-    hasHistory ? (a.accuracy ?? 2) - (b.accuracy ?? 2) || b.total - a.total : b.total - a.total || a.topic.localeCompare(b.topic),
-  );
+  // Weakest first once there is history (the same order Up next and Readiness use); biggest first before that.
+  const sorted = [...stats].sort((a, b) => (hasHistory ? compareTopics(a, b) : b.total - a.total || a.topic.localeCompare(b.topic)));
+  const weak = weakTopics(stats);
   const tracking = !!tracker.submittedOn && !tracker.arrivedOn;
 
-  const picker = <CoursePicker course={course} onChange={setCourse} />;
+  // In the app the course is chosen once; after that it shrinks to a line so Up next leads.
+  const picker = <CoursePicker collapsible={APP_LAYOUT && hasHistory} />;
   const start = <StartActions course={course} examSize={examSize} />;
   const practical = practicalDrills
     .filter((d) => d.course === course)
     .map((d) => ({ id: d.id, title: d.title, done: !ready.drillsLeft.includes(d.id) }));
   const readinessPanel = (
     <ReadinessPanel
+      course={course}
       loaded={loaded}
       hasHistory={hasHistory}
       ready={ready}
       exams={exams}
       practical={practical}
-      weak={weakTopics(stats)[0] ?? null}
+      weak={weak}
       spot={drills.length ? { done: !ready.spotLeft, last: progress.spot ?? null } : null}
     />
   );
@@ -136,8 +135,8 @@ export default function Home() {
     return (
       <Screen>
         {picker}
-        {loaded ? <UpNext unfinished={unfinished} course={course} due={due} stats={sorted} exams={exams} ready={ready} examSize={examSize} /> : null}
-        <OtherWays course={course} examSize={examSize} />
+        {loaded ? <UpNext unfinished={unfinished} course={course} due={due} weak={weak[0] ?? null} exams={exams} ready={ready} examSize={examSize} /> : null}
+        <OtherWays course={course} showExam={exams.length > 0} />
         {readinessPanel}
         {topics}
         {handoff}
@@ -226,6 +225,8 @@ export default function Home() {
         </Col>
       </Split>
 
+      <StudyGuidePromo lead="Every fact behind the practice questions on a few printable pages, grouped by topic, with the handbook page for each. Free." />
+
       <Split gap={Spacing.four} style={{ alignItems: 'flex-start' }}>
         <Col basis={420} grow={1}>
           {topics}
@@ -264,8 +265,10 @@ export default function Home() {
         </ThemedText>
         {FAQ.map((f) => (
           <View key={f.q} style={{ gap: Spacing.two }}>
-            <ThemedText type="smallBold">{f.q}</ThemedText>
-            <ThemedText style={{ fontSize: 17, lineHeight: 27 }}>{f.a}</ThemedText>
+            <ThemedText type="bold" style={{ fontSize: 18, lineHeight: 26 }}>
+              {f.q}
+            </ThemedText>
+            <ThemedText themeColor="textSecondary">{f.a}</ThemedText>
           </View>
         ))}
       </View>
@@ -282,35 +285,6 @@ function Check({ color }: { color: string }) {
   );
 }
 
-function CoursePicker({ course, onChange }: { course: Course; onChange: (c: Course) => void }) {
-  const t = useTheme();
-  return (
-    <View
-      style={[styles.segment, { backgroundColor: t.backgroundSelected }]}
-      accessibilityRole="radiogroup"
-      accessibilityLabel="Which course are you taking?">
-      {COURSES.map((c) => {
-        const active = c.id === course;
-        return (
-          <Pressable
-            key={c.id}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: active }} aria-checked={active}
-            onPress={() => onChange(c.id)}
-            style={[styles.segmentItem, active ? [Shadow, { backgroundColor: t.backgroundElement }] : null]}>
-            <ThemedText type="bold" themeColor={active ? 'accent' : 'text'}>
-              {c.label}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {c.sub}
-            </ThemedText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 /** One way in, explained: the practice exam is the main path; quick practice and the timed mock are quieter options. */
 function StartActions({ course, examSize }: { course: Course; examSize: number }) {
   return (
@@ -319,33 +293,31 @@ function StartActions({ course, examSize }: { course: Course; examSize: number }
         <Button size="lg" label="Start practice exam" href={{ pathname: '/quiz', params: { course, mode: 'exam' } }} />
       </View>
       <ThemedText type="small" themeColor="textSecondary" style={{ maxWidth: 520 }}>
-        {examSize} questions like the real written test, with answers and handbook pages at the end. Or try{' '}
-        <TextLink href={{ pathname: '/quiz', params: { course, mode: 'practice' } }}>{QUICK_SIZE} quick questions</TextLink> with answers as
-        you go, or the <TextLink href={{ pathname: '/quiz', params: { course, mode: 'mock' } }}>timed {MOCK_MINUTES}-minute mock</TextLink>.
+        {examSize} questions like the real written test, with answers and handbook pages at the end.
       </ThemedText>
+      <View style={styles.otherButtons}>
+        <Button variant="secondary" label={`${QUICK_SIZE} quick questions`} href={{ pathname: '/quiz', params: { course, mode: 'practice' } }} />
+        <Button variant="secondary" label={`Timed ${MOCK_MINUTES}-minute mock`} href={{ pathname: '/quiz', params: { course, mode: 'mock' } }} />
+      </View>
     </View>
   );
 }
 
-function TextLink({ href, children }: { href: Href; children: ReactNode }) {
+/** In the app, Up next carries the main button; the other ways in are quiet rows under it. Before the first exam, Up
+ * next is the exam, so the exam row is left out rather than offered twice. */
+function OtherWays({ course, showExam }: { course: Course; showExam: boolean }) {
   return (
-    <Link href={href}>
-      <ThemedText type="smallBold" themeColor="accent" style={{ textDecorationLine: 'underline' }}>
-        {children}
-      </ThemedText>
-    </Link>
-  );
-}
-
-/** In the app, Up next carries the main button; the other ways in are a single line of links under it. */
-function OtherWays({ course, examSize }: { course: Course; examSize: number }) {
-  return (
-    <ThemedText type="small" themeColor="textSecondary">
-      Other ways to practise: a full{' '}
-      <TextLink href={{ pathname: '/quiz', params: { course, mode: 'exam' } }}>{examSize}-question practice exam</TextLink>,{' '}
-      <TextLink href={{ pathname: '/quiz', params: { course, mode: 'practice' } }}>{QUICK_SIZE} quick questions</TextLink> with answers as
-      you go, or the <TextLink href={{ pathname: '/quiz', params: { course, mode: 'mock' } }}>timed {MOCK_MINUTES}-minute mock</TextLink>.
-    </ThemedText>
+    <RowList
+      title="Other ways to practise"
+      small
+      rows={[
+        { href: { pathname: '/quiz', params: { course, mode: 'practice' } }, label: `${QUICK_SIZE} quick questions`, sub: 'Answers as you go' },
+        { href: { pathname: '/quiz', params: { course, mode: 'mock' } }, label: `Timed ${MOCK_MINUTES}-minute mock`, sub: 'Like test day, 50 questions on the clock' },
+        ...(showExam
+          ? [{ href: { pathname: '/quiz', params: { course, mode: 'exam' } } as Href, label: 'Full practice exam', sub: '50 questions, answers at the end' }]
+          : []),
+      ]}
+    />
   );
 }
 
@@ -375,7 +347,7 @@ function UpNext({
   unfinished,
   course,
   due,
-  stats,
+  weak,
   exams,
   ready,
   examSize,
@@ -383,15 +355,14 @@ function UpNext({
   unfinished: SavedSession | null;
   course: Course;
   due: number;
-  stats: TopicStat[];
+  weak: TopicStat | null;
   exams: ExamLite[];
   ready: { ready: boolean; writtenReady: boolean; drillsLeft: string[]; spotLeft: boolean };
   examSize: number;
 }) {
   const t = useTheme();
   // An unfinished exam or mock comes first: otherwise it could only be found by reopening that same exam.
-  // The same rule as readiness: a topic is only weak once at least three of its questions have been answered.
-  const weak = weakTopics(stats)[0];
+  // `weak` is the Readiness card's weakest topic, so the two never name different topics.
   const next: { title: string; body: string; label: string; href: Href } = unfinished
     ? {
         title: `Finish your ${unfinished.mode === 'mock' ? 'test-day mock' : 'practice exam'}`,
@@ -467,11 +438,11 @@ function UpNext({
 type RowItem = { href: Href; label: string; sub: string };
 
 /** A titled, bordered list of links: one surface, rows divided by hairlines. */
-function RowList({ title, rows }: { title: string; rows: RowItem[] }) {
+function RowList({ title, rows, small }: { title: string; rows: RowItem[]; small?: boolean }) {
   const t = useTheme();
   return (
-    <View style={{ gap: Spacing.three, flexGrow: 1 }}>
-      <ThemedText type="heading" accessibilityRole="header">
+    <View style={{ gap: small ? Spacing.two : Spacing.three, flexGrow: 1 }}>
+      <ThemedText type={small ? 'smallBold' : 'heading'} themeColor={small ? 'textSecondary' : 'text'} accessibilityRole="header">
         {title}
       </ThemedText>
       <View style={[styles.list, { backgroundColor: t.backgroundElement, borderColor: t.border }]}>
@@ -598,6 +569,7 @@ type SpotItem = { done: boolean; last: { correct: number; total: number } | null
  * "done" while the drills are still to do.
  */
 function ReadinessPanel({
+  course,
   loaded,
   hasHistory,
   ready,
@@ -606,13 +578,14 @@ function ReadinessPanel({
   weak,
   spot,
 }: {
+  course: Course;
   loaded: boolean;
   hasHistory: boolean;
-  ready: { ready: boolean; writtenReady: boolean; writtenReasons: string[]; drillsLeft: string[]; spotLeft: boolean };
+  ready: { ready: boolean; writtenReady: boolean; drillsLeft: string[]; spotLeft: boolean };
   exams: ExamLite[];
   practical: PracticalItem[];
-  /** The weakest topic below the pass mark, if any: it blocks readiness, so it is a step of its own. */
-  weak: TopicStat | null;
+  /** Topics below the pass mark, weakest first: any one blocks readiness, so "no weak topic" is a step of its own. */
+  weak: TopicStat[];
   spot: SpotItem | null;
 }) {
   const t = useTheme();
@@ -622,7 +595,38 @@ function ReadinessPanel({
   // fill the ring.
   const writtenSteps = READY_EXAMS + 1;
   // "No weak topic" only counts once an exam is finished: with none taken, nothing has been shown yet.
-  const writtenDone = strong + (!weak && recent.length > 0 ? 1 : 0);
+  const noWeakDone = weak.length === 0 && recent.length > 0;
+  const writtenDone = strong + (noWeakDone ? 1 : 0);
+  const examsLeft = READY_EXAMS - recent.length;
+  // The next one or two things to do, in a sentence; the checklist below holds the rest.
+  const nextSteps = [
+    examsLeft > 0
+      ? `take ${examsLeft} more practice exam${examsLeft === 1 ? '' : 's'}`
+      : strong < READY_EXAMS
+        ? `score ${pct(READY_MARK)} or better on your next practice exams`
+        : null,
+    weak[0] ? `bring ${topicLabel(weak[0].topic)} up to ${pct(PASS_MARK)}${weak.length > 1 ? ` (${weak.length - 1} more topic${weak.length === 2 ? ' is' : 's are'} under ${pct(PASS_MARK)} too)` : ''}` : null,
+  ].filter(Boolean) as string[];
+  const nextLine = nextSteps.length ? `Next: ${nextSteps.join(', then ')}.` : '';
+  const weakSub = weak[0]
+    ? `${topicLabel(weak[0].topic)} is at ${pct(weak[0].accuracy ?? 0)}${weak.length > 1 ? `, plus ${weak.length - 1} more` : ''}`
+    : recent.length
+      ? `Every topic you've answered is at ${pct(PASS_MARK)} or better`
+      : 'Checked after your first exam';
+  const weakRow = (
+    <View style={styles.stepRow}>
+      <StepMark done={noWeakDone} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <ThemedText type="smallBold" themeColor={noWeakDone ? 'textSecondary' : 'text'}>
+          No topic under {pct(PASS_MARK)}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {weakSub}
+        </ThemedText>
+      </View>
+      {weak[0] ? <Chevron color={t.textSecondary} /> : null}
+    </View>
+  );
   const steps = writtenSteps + practical.length + (spot ? 1 : 0);
   const stepsDone = writtenDone + practical.filter((d) => d.done).length + (spot?.done ? 1 : 0);
   const practicalLeft = ready.drillsLeft.length > 0 || ready.spotLeft;
@@ -645,7 +649,7 @@ function ReadinessPanel({
         ? 'Score 90% or better on three practice exams in a row, with no weak topic, then run each practical drill with no wrong pick and find 80% of the mistakes in Spot the mistake. The real tests need 80%, so 90% gives you a 10-point buffer for nerves on the day.'
         : ready.writtenReady
           ? 'Your written side is done. The course also has a hands-on test, where most marks are lost, so finish the practical steps below.'
-          : `${ready.writtenReasons.join(' ')}${practicalLeft ? ' The practical steps below count too.' : ''}`;
+          : nextLine;
   return (
     <View style={{ gap: Spacing.three }}>
       <ThemedText type="heading" accessibilityRole="header">
@@ -674,7 +678,10 @@ function ReadinessPanel({
         </View>
         {hasHistory ? (
           <View style={{ gap: Spacing.two }}>
-            <SectionLabel label="Practice exams at 90% or better, no weak topic" done={ready.writtenReady} count={`${writtenDone} of ${writtenSteps} done`} />
+            <SectionLabel label="Written test" done={ready.writtenReady} count={`${writtenDone} of ${writtenSteps} done`} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Last {READY_EXAMS} practice exams at {pct(READY_MARK)} or better
+            </ThemedText>
             <View style={styles.ticks} accessibilityLabel={`${strong} of ${READY_EXAMS} recent exams at 90% or better`}>
               {Array.from({ length: READY_EXAMS }, (_, i) => {
                 const e = recent[i];
@@ -701,11 +708,20 @@ function ReadinessPanel({
                 );
               })}
             </View>
-            {weak ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {`Weak topic: ${topicLabel(weak.topic)}, now ${pct(weak.accuracy ?? 0)}. Bring it to ${pct(PASS_MARK)}.`}
-              </ThemedText>
-            ) : null}
+            {/* The fourth written step, shown as a step so the count above adds up: three exams + this. */}
+            <View style={[styles.list, { borderColor: t.border }]}>
+              {weak[0] ? (
+                <Link href={{ pathname: '/quiz', params: { course, mode: 'practice', topic: weak[0].topic } }} asChild>
+                  <Pressable accessibilityRole="link" accessibilityLabel={`No topic under ${pct(PASS_MARK)}. To do. ${weakSub}`}>
+                    {weakRow}
+                  </Pressable>
+                </Link>
+              ) : (
+                <View accessible accessibilityLabel={`No topic under ${pct(PASS_MARK)}. ${noWeakDone ? 'Done' : 'To do'}. ${weakSub}`}>
+                  {weakRow}
+                </View>
+              )}
+            </View>
           </View>
         ) : null}
         {hasHistory && (practical.length || spot) ? (
@@ -828,19 +844,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segment: {
-    flexDirection: 'row',
-    borderRadius: 10,
-    padding: 4,
-    gap: 4,
-    maxWidth: 460,
-  },
-  segmentItem: {
-    flex: 1,
-    borderRadius: RadiusControl,
-    paddingVertical: Spacing.two + 2,
-    paddingHorizontal: Spacing.three,
-  },
   facts: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -848,6 +851,7 @@ const styles = StyleSheet.create({
     rowGap: Spacing.one,
   },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  otherButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   list: { borderRadius: Radius, borderWidth: 1, overflow: 'hidden' },
   row: {
     flexDirection: 'row',

@@ -19,6 +19,7 @@ import {
   markForReview,
   topicStats,
   weakTopics,
+  compareTopics,
   topicGroup,
   topicsFor,
 } from './engine.ts';
@@ -111,6 +112,20 @@ test('weak topics need at least three answers and sit under 80%', () => {
   const weak = weakTopics(topicStats(bank, p, 'cfsc'));
   assert.deepEqual(weak.map((w) => w.topic), ['storage-transport-display']);
   assert.equal(weak[0].accuracy, 0.25);
+});
+
+test('weak topics tied on accuracy come out in one fixed order, whatever order they go in', () => {
+  let p = emptyProgress();
+  // Two topics at 0%: storage with four answers, acts with three. The one with more answers behind its score comes first.
+  [2, 6, 10, 14].forEach((i) => (p = recordAnswer(p, `cfsc-${i}`, false, '2026-01-01')));
+  [0, 4, 8].forEach((i) => (p = recordAnswer(p, `cfsc-${i}`, false, '2026-01-01')));
+  const stats = topicStats(bank, p, 'cfsc');
+  const a = weakTopics(stats).map((w) => w.topic);
+  const b = weakTopics([...stats].reverse()).map((w) => w.topic);
+  assert.deepEqual(a, b);
+  assert.equal(a[0], 'storage-transport-display');
+  // The topic list's own order agrees with it.
+  assert.equal([...stats].sort(compareTopics)[0].topic, a[0]);
 });
 
 test('a topic stops being weak once its questions are answered right again', () => {
