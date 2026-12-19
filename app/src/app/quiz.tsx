@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState, BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -11,6 +11,7 @@ import { APP_LAYOUT, Button, Card, Col, Eyebrow, Notice, ProgressBar, Ring, Scre
 import { Radius, Spacing } from '@/constants/theme';
 import {
   type Course,
+  type Progress,
   type Question,
   PASS_MARK,
   buildExam,
@@ -141,11 +142,7 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
     const allPicks = [...answered, ...Array(set.length - answered.length).fill(-1)];
     const correct = set.filter((item, i) => allPicks[i] === item.answer).length;
     const day = today();
-    updateProgress((p) => {
-      let next = p;
-      if (selected !== null) next = recordAnswer(next, set[picks.length].id, selected === set[picks.length].answer, day);
-      return recordExam(next, { course, date: day, correct, total: set.length });
-    });
+    updateProgress((p) => recordExam(recordExamAnswers(p, set, answered, day), { course, date: day, correct, total: set.length }));
     setSelected(null);
     clearSession(course, mode as 'exam' | 'mock');
     track({ name: 'test_completed', course, mode, correct, total: set.length });
@@ -284,11 +281,11 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
   const next = () => {
     if (selected === null) return;
     const allPicks = [...picks, selected];
-    // In an exam the pick can still change until Next, so it is saved here.
-    if (isExam) updateProgress((p) => recordAnswer(p, q.id, selected === q.answer, today()));
     if (index + 1 === set.length) {
       const correct = set.filter((item, i) => allPicks[i] === item.answer).length;
-      if (mode === 'exam' || mode === 'mock') updateProgress((p) => recordExam(p, { course, date: today(), correct, total: set.length }));
+      // An exam's picks can change until it is handed in (Previous goes back), so its answers are recorded together at
+      // the end, with the exam itself.
+      if (isExam) updateProgress((p) => recordExam(recordExamAnswers(p, set, allPicks, today()), { course, date: today(), correct, total: set.length }));
       if (isExam) clearSession(course, mode as 'exam' | 'mock');
       track({ name: 'test_completed', course, mode, correct, total: set.length });
     } else if (mode === 'exam' || mode === 'mock') {
@@ -299,6 +296,13 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
     setSelected(null);
     setIndex(index + 1);
   };
+  // Exams and mocks can go back, as on the paper test: the earlier pick comes back selected and can be changed.
+  const previous = () => {
+    if (!isExam || index === 0) return;
+    setSelected(picks[index - 1] ?? null);
+    setPicks(picks.slice(0, index - 1));
+    setIndex(index - 1);
+  };
   keys.current = quitting ? { count: 0 } : { choose, next, count: q.options.length, canGoOn: selected !== null };
 
   const isLast = index + 1 === set.length;
@@ -306,7 +310,8 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
   const nextBar = (
     <VerdictBar
       verdict={verdict}
-      hint={(mode === 'exam' || mode === 'mock') && selected !== null ? 'Saved' : 'Pick an answer'}
+      hint={isExam ? (selected !== null ? 'Answer saved' : 'Pick an answer') : 'Pick an answer'}
+      onPrevious={isExam && index > 0 ? previous : undefined}
       detail={verdict === 'wrong' ? `Correct answer: ${q.options[q.answer]}` : undefined}
       label={isLast ? 'Finish' : verdict ? 'Continue' : 'Next'}
       onPress={next}
@@ -355,11 +360,14 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
               {' '}/ {set.length}
             </ThemedText>
           </ThemedText>
-          <Pressable accessibilityRole="button" accessibilityLabel="Quit" onPress={askQuit} hitSlop={8} style={styles.quit}>
-            <ThemedText type="smallBold" themeColor="textSecondary">
-              Quit
-            </ThemedText>
-          </Pressable>
+          {/* The apps already have Back in the header, which asks the same question; Quit is the website's way out. */}
+          {APP_LAYOUT ? null : (
+            <Pressable accessibilityRole="button" accessibilityLabel="Quit" onPress={askQuit} hitSlop={8} style={styles.quit}>
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                Quit
+              </ThemedText>
+            </Pressable>
+          )}
         </View>
         <ProgressBar value={(index + 1) / set.length} height={12} />
       </View>
@@ -423,6 +431,11 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+/** Records an exam's answered questions (a pick of -1, or none, was never answered and is left out). */
+function recordExamAnswers(p: Progress, set: readonly Question[], picks: readonly number[], day: string): Progress {
+  return set.reduce((acc, q, i) => (picks[i] !== undefined && picks[i] >= 0 ? recordAnswer(acc, q.id, picks[i] === q.answer, day) : acc), p);
+}
+
 function Results({ heading, set, picks, mode, course, topic }: { heading: string; set: Question[]; picks: number[]; mode: Mode; course: Course; topic?: string }) {
   const correct = set.filter((q, i) => picks[i] === q.answer).length;
   const score = correct / set.length;
@@ -434,57 +447,83 @@ function Results({ heading, set, picks, mode, course, topic }: { heading: string
   useEffect(() => {
     if (passedExam) askForReviewAfterPass();
   }, [passedExam]);
+  const exam = mode === 'exam' || mode === 'mock';
+  const breakdown = exam ? topicScores(set, picks) : [];
+  const weakest = breakdown.find((r) => r.score < PASS_MARK);
+  // Group the misses by topic, weakest topic first, so a long list reads as a few short ones.
+  const order = new Map(breakdown.map((r, i) => [r.topic, i]));
+  const groups = new Map<string, typeof missed>();
+  for (const m of missed) {
+    const k = topicGroup(m.q.topic);
+    groups.set(k, [...(groups.get(k) ?? []), m]);
+  }
+  const grouped = [...groups].sort(([a], [b]) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
+  const again = { pathname: '/quiz', params: { course, mode, ...(topic ? { topic } : {}), t: String(Date.now()) } } as const;
   return (
     <Screen>
-      <ResultsHead heading={heading} correct={correct} total={set.length} score={score} passed={passed} exam={mode === 'exam' || mode === 'mock'} />
-      {mode === 'exam' || mode === 'mock' ? (
-        <Notice tone={passed ? 'success' : 'danger'}>
-          {passed
-            ? 'That is a pass. The real tests need 80% on both the written and the practical.'
-            : `The pass mark is ${Math.round(PASS_MARK * 100)}%. Review the questions below and try again.`}
-        </Notice>
-      ) : null}
+      <ResultsHead heading={heading} correct={correct} total={set.length} score={score} passed={passed} exam={exam} />
+      {exam && passed ? <Notice tone="success">That is a pass. The real tests need 80% on both the written and the practical.</Notice> : null}
 
-      <View style={{ gap: Spacing.two }}>
+      {/* After a failed exam the most useful next step is the weakest topic, not another 50 questions straight away. */}
+      {exam && !passed && weakest ? (
+        <View style={{ gap: Spacing.two }}>
+          <Button
+            variant="signal"
+            label={`Practise ${topicLabel(weakest.topic).toLowerCase()}`}
+            href={{ pathname: '/quiz', params: { course, mode: 'practice', topic: weakest.topic } }}
+          />
+          <Split gap={Spacing.two}>
+            <Col basis={200}>
+              <Button variant="secondary" label="Take another exam" href={again} />
+            </Col>
+            <Col basis={200}>
+              <Button variant="secondary" label="Back to home" href="/" />
+            </Col>
+          </Split>
+        </View>
+      ) : (
         <Split gap={Spacing.two}>
           <Col basis={200}>
-            <Button variant="signal" label="Go again" href={{ pathname: '/quiz', params: { course, mode, ...(topic ? { topic } : {}), t: String(Date.now()) } }} />
+            <Button variant="signal" label="Go again" href={again} />
           </Col>
           <Col basis={200}>
             <Button variant="secondary" label="Back to home" href="/" />
           </Col>
         </Split>
-      </View>
+      )}
 
-      {mode === 'exam' || mode === 'mock' ? <TopicBreakdown set={set} picks={picks} course={course} /> : null}
+      {exam ? <TopicBreakdown rows={breakdown} course={course} /> : null}
+
+      {/* The website's lead offer, at the moment a learner wants something to study from. Web only (email capture). */}
+      {!APP_LAYOUT && !passed ? (
+        <Card style={{ gap: Spacing.two }}>
+          <ThemedText type="subheading">Get the free study guide</ThemedText>
+          <ThemedText themeColor="textSecondary">Every key fact on a few printable pages, grouped by topic, with the handbook page for each.</ThemedText>
+          <View style={{ alignSelf: 'flex-start' }}>
+            <Button label="See the study guide" href="/study-guide" />
+          </View>
+        </Card>
+      ) : null}
 
       {missed.length ? (
-        <View style={{ gap: Spacing.two }}>
-          <ThemedText type="heading" accessibilityRole="header">
-            Questions to review
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {missed.some(({ pick }) => pick < 0)
-              ? 'Ones you answered come back in Review tomorrow, then after 3 and 7 days, until you get them right each time. Ones you didn’t reach before time ran out are not added.'
-              : 'These come back in Review tomorrow, then after 3 and 7 days, until you get them right each time.'}
-          </ThemedText>
-          {missed.map(({ q, pick }) => (
-            <Card key={q.id} style={[styles.explain, { borderLeftColor: theme.danger }]}>
-              <ThemedText type="bold">{q.question}</ThemedText>
-              <ThemedText type="small" themeColor="danger">
-                {pick >= 0 ? `Your answer: ${q.options[pick]}` : "Not answered: time ran out"}
-              </ThemedText>
-              <ThemedText type="small" themeColor="success">
-                Correct answer: {q.options[q.answer]}
-              </ThemedText>
-              <ThemedText>{q.explanation}</ThemedText>
-              {sourceLine(q.source) ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {sourceLine(q.source)}
-                </ThemedText>
-              ) : null}
-              <ReportLink onPress={() => reportProblem('question', q.id, q.question)} />
-            </Card>
+        <View style={{ gap: Spacing.three }}>
+          <View style={{ gap: Spacing.one }}>
+            <ThemedText type="heading" accessibilityRole="header">
+              Questions to review · {missed.length}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {missed.some(({ pick }) => pick < 0)
+                ? 'Ones you answered come back in Review tomorrow, then after 3 and 7 days, until you get them right each time. Ones you didn’t reach before time ran out are not added.'
+                : 'These come back in Review tomorrow, then after 3 and 7 days, until you get them right each time.'}
+            </ThemedText>
+          </View>
+          {grouped.map(([group, items]) => (
+            <View key={group} style={{ gap: Spacing.two }}>
+              <Eyebrow>{`${topicLabel(group)} · ${items.length}`}</Eyebrow>
+              {items.map(({ q, pick }) => (
+                <MissedCard key={q.id} q={q} pick={pick} />
+              ))}
+            </View>
           ))}
         </View>
       ) : (
@@ -517,9 +556,10 @@ function Results({ heading, set, picks, mode, course, topic }: { heading: string
   );
 }
 
-/** An exam's score by topic, weakest first, with a way to practise each topic that fell under the pass mark. */
-function TopicBreakdown({ set, picks, course }: { set: Question[]; picks: number[]; course: Course }) {
-  const theme = useTheme();
+type TopicScore = { topic: string; correct: number; total: number; score: number };
+
+/** An exam's score by topic, weakest first. */
+function topicScores(set: Question[], picks: number[]): TopicScore[] {
   const byTopic = new Map<string, { correct: number; total: number }>();
   set.forEach((q, i) => {
     const t = byTopic.get(topicGroup(q.topic)) ?? { correct: 0, total: 0 };
@@ -527,40 +567,81 @@ function TopicBreakdown({ set, picks, course }: { set: Question[]; picks: number
     if (picks[i] === q.answer) t.correct += 1;
     byTopic.set(topicGroup(q.topic), t);
   });
-  const rows = [...byTopic].map(([topic, r]) => ({ topic, ...r, score: r.correct / r.total })).sort((a, b) => a.score - b.score || b.total - a.total);
+  return [...byTopic].map(([topic, r]) => ({ topic, ...r, score: r.correct / r.total })).sort((a, b) => a.score - b.score || b.total - a.total);
+}
+
+/** The score table. A topic under the pass mark is a row you tap to practise it; one colour per row (bar and score agree). */
+function TopicBreakdown({ rows, course }: { rows: TopicScore[]; course: Course }) {
+  const theme = useTheme();
   return (
     <View style={{ gap: Spacing.two }}>
       <ThemedText type="heading" accessibilityRole="header">
         Your score by topic
       </ThemedText>
-      <Card style={{ gap: 0, paddingVertical: Spacing.two }}>
+      <Card style={{ gap: 0, paddingVertical: Spacing.one }}>
         {rows.map((r, i) => {
           const low = r.score < PASS_MARK;
-          return (
+          const body = (hovered?: boolean) => (
             <View
-              key={r.topic}
-              style={[styles.topicRow, i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border } : null]}
-              accessible
-              accessibilityLabel={`${topicLabel(r.topic)}: ${r.correct} of ${r.total} correct`}>
+              style={[
+                styles.topicRow,
+                i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border } : null,
+                hovered ? { backgroundColor: theme.background } : null,
+              ]}>
               <View style={{ flex: 1, gap: Spacing.one }}>
                 <ThemedText type="smallBold">{topicLabel(r.topic)}</ThemedText>
-                <ProgressBar value={r.score} height={6} />
+                <ProgressBar value={r.score} height={6} tone={low ? 'danger' : 'success'} />
               </View>
-              <ThemedText type="smallBold" themeColor={low ? 'danger' : 'success'} style={styles.count}>
+              <ThemedText type="smallBold" themeColor={low ? 'danger' : 'success'} style={[styles.count, { minWidth: 44, textAlign: 'right' }]}>
                 {r.correct} / {r.total}
               </ThemedText>
-              {low ? (
-                <View style={{ width: 112 }}>
-                  <Button variant="secondary" label="Practise" href={{ pathname: '/quiz', params: { course, mode: 'practice', topic: r.topic } }} />
-                </View>
-              ) : (
-                <View style={{ width: 112 }} />
-              )}
+              <View style={{ width: 20, alignItems: 'flex-end' }}>{low ? <ThemedText themeColor="textSecondary">›</ThemedText> : null}</View>
+            </View>
+          );
+          return low ? (
+            <Link key={r.topic} href={{ pathname: '/quiz', params: { course, mode: 'practice', topic: r.topic } }} asChild>
+              <Pressable accessibilityRole="link" accessibilityLabel={`${topicLabel(r.topic)}: ${r.correct} of ${r.total} correct. Practise this topic`}>
+                {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => body(pressed || hovered)}
+              </Pressable>
+            </Link>
+          ) : (
+            <View key={r.topic} accessible accessibilityLabel={`${topicLabel(r.topic)}: ${r.correct} of ${r.total} correct`}>
+              {body()}
             </View>
           );
         })}
       </Card>
+      <ThemedText type="small" themeColor="textSecondary">
+        Tap a topic under {Math.round(PASS_MARK * 100)}% to practise it.
+      </ThemedText>
     </View>
+  );
+}
+
+/** A missed question: the question leads, your answer and the right one under it, then the explanation in smaller type. */
+function MissedCard({ q, pick }: { q: Question; pick: number }) {
+  const theme = useTheme();
+  return (
+    <Card style={[styles.explain, { borderLeftColor: theme.danger }]}>
+      <ThemedText type="bold" style={{ fontSize: 17, lineHeight: 25 }}>
+        {q.question}
+      </ThemedText>
+      <ThemedText type="small" themeColor="danger">
+        {pick >= 0 ? `Your answer: ${q.options[pick]}` : 'Not answered: time ran out'}
+      </ThemedText>
+      <ThemedText type="smallBold" themeColor="success">
+        Correct answer: {q.options[q.answer]}
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary" style={{ lineHeight: 21 }}>
+        {q.explanation}
+      </ThemedText>
+      {sourceLine(q.source) ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {sourceLine(q.source)}
+        </ThemedText>
+      ) : null}
+      <ReportLink onPress={() => reportProblem('question', q.id, q.question)} />
+    </Card>
   );
 }
 
@@ -590,7 +671,7 @@ const styles = StyleSheet.create({
   quit: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
   question: { marginTop: Spacing.two, fontSize: 21, lineHeight: 29 },
   explain: { borderLeftWidth: 4 },
-  topicRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: Spacing.two },
+  topicRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: Spacing.two + 2, paddingHorizontal: Spacing.one, minHeight: 52 },
   barRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Spacing.three },
   barHint: { flex: 1 },
   resultHead: { borderRadius: Radius + 4, padding: Spacing.five, gap: Spacing.three, alignItems: 'center' },

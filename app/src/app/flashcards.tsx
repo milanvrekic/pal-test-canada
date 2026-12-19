@@ -10,6 +10,7 @@ import { type Question, buildPractice, markForReview, today } from '@/features/q
 import { useTheme } from '@/hooks/use-theme';
 import { questions } from '@/lib/content';
 import { useCourse } from '@/lib/course';
+import { CoursePicker } from '@/components/course-picker';
 import { updateProgress, useProgress } from '@/lib/progress';
 import { reportProblem } from '@/lib/report';
 import { page } from '@/lib/seo';
@@ -26,7 +27,7 @@ const DECK = 20;
 export default function Flashcards() {
   const theme = useTheme();
   const { progress, loaded } = useProgress();
-  const [course, setCourse] = useCourse();
+  const [course] = useCourse();
   const [deck, setDeck] = useState<Question[] | null>(null);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -58,20 +59,7 @@ export default function Flashcards() {
         <ThemedText type="title" accessibilityRole="header">
           Flip, check, repeat
         </ThemedText>
-        <View style={styles.seg} accessibilityRole="radiogroup">
-          {(['cfsc', 'crfsc'] as const).map((c) => (
-            <Pressable
-              key={c}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: course === c }} aria-checked={course === c}
-              onPress={() => setCourse(c)}
-              style={[styles.segItem, course === c ? { backgroundColor: theme.accent } : { backgroundColor: theme.backgroundSelected }]}>
-              <ThemedText type="smallBold" style={{ color: course === c ? theme.onAccent : theme.text }}>
-                {c.toUpperCase()}
-              </ThemedText>
-            </Pressable>
-          ))}
-        </View>
+        <CoursePicker compact />
       </View>
 
       {!deck ? (
@@ -159,8 +147,6 @@ export default function Flashcards() {
 }
 
 const styles = StyleSheet.create({
-  seg: { flexDirection: 'row', gap: Spacing.two },
-  segItem: { borderRadius: 8, paddingHorizontal: Spacing.three + 4, minHeight: 40, justifyContent: 'center' },
   meta: { flexDirection: 'row', justifyContent: 'space-between' },
   card: { borderWidth: 1, borderRadius: 12, padding: Spacing.five, minHeight: 300, justifyContent: 'center' },
 });

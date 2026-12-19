@@ -66,6 +66,12 @@ export function NextSteps({ placement, title, lead }: { placement: Placement; ti
           {title}
         </ThemedText>
         {lead ? <ThemedText themeColor="textSecondary">{lead}</ThemedText> : null}
+        {/* With no province picked the steps default to BC wording; say so, so it doesn't read as a mistake. */}
+        {province ? null : (
+          <ThemedText type="small" themeColor="textSecondary">
+            Showing the steps for BC. Pick your province to see yours.
+          </ThemedText>
+        )}
       </View>
       {list.map((s, i) => {
         const item = 'app' in s ? promo.find((p) => p.id === s.app) : undefined;

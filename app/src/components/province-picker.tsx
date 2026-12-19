@@ -34,7 +34,7 @@ export function ProvincePicker({ label = 'Your province', hint }: { label?: stri
               onPress={() => setProvince(active ? null : code)}
               style={[
                 styles.chip,
-                active ? { backgroundColor: theme.accent, borderColor: theme.accent } : { borderColor: theme.borderStrong, backgroundColor: theme.backgroundElement },
+                active ? { backgroundColor: theme.select, borderColor: theme.select } : { borderColor: theme.borderStrong, backgroundColor: theme.backgroundElement },
               ]}>
               <ThemedText type="smallBold" style={{ color: active ? theme.onAccent : theme.text }}>
                 {code}
@@ -49,5 +49,5 @@ export function ProvincePicker({ label = 'Your province', hint }: { label?: stri
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderWidth: 1, borderRadius: 8, minWidth: 48, minHeight: 40, paddingHorizontal: Spacing.two + 4, alignItems: 'center', justifyContent: 'center' },
+  chip: { borderWidth: 1, borderRadius: 8, minWidth: 48, minHeight: 44, paddingHorizontal: Spacing.two + 4, alignItems: 'center', justifyContent: 'center' },
 });

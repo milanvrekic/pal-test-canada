@@ -35,6 +35,7 @@ export const APP_LAYOUT = native;
 export const PRINT_HIDE = { print: 'hide' };
 export const PRINT_KEEP = { print: 'keep' };
 const NAV_TOOLS = { nav: 'tools' };
+const NAV_WIDE = { nav: 'wide' };
 const TOOL_LINKS: { href: Href; label: string }[] = [
   { href: '/practical', label: 'Practical trainer' },
   { href: '/spot', label: 'Spot the mistake' },
@@ -109,19 +110,36 @@ export function Screen({ children, width = 'reading', bottomBar, bottomTone, onB
               </View>
             </View>
           </Link>
+          {/* Quiz and drill screens are focus modes: no header links to leave by accident mid-exam. */}
+          {bottomBar ? null : (
           <View style={styles.navLinks}>
+            {/* Wide screens (global.css shows these from 1000px): the study tools sit in the header, as on phones they
+                sit in the row below it. */}
+            <View dataSet={NAV_WIDE} style={styles.navLinks} accessibilityRole="navigation" accessibilityLabel="Study tools">
+              {TOOL_LINKS.filter((l) => l.href !== '/rules').map((l) => (
+                <NavLink key={l.label} href={l.href}>
+                  {l.label}
+                </NavLink>
+              ))}
+              <View style={[styles.navDivider, { backgroundColor: theme.border }]} />
+            </View>
             <NavLink href={coursesPath(province) as Href}>Courses</NavLink>
             <NavLink href="/wait-times">Wait times</NavLink>
           </View>
+          )}
         </View>
-        {/* Phones only (global.css shows it under 700px): the study tools, which are otherwise a long scroll down Home.
+        {/* Phones and narrow windows (global.css shows it under 700px): the study tools, which are otherwise a long scroll down Home.
             Left out of quiz and drill screens, which are focus modes. */}
         {bottomBar ? null : (
           <View dataSet={NAV_TOOLS} style={styles.toolsRow} accessibilityRole="navigation" accessibilityLabel="Study tools">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.toolsInner}>
             {TOOL_LINKS.map((l) => (
-              <Link key={l.label} href={l.href} style={[styles.toolLink, { backgroundColor: theme.backgroundSelected }]}>
-                <ThemedText type="smallBold">{l.label}</ThemedText>
+              <Link key={l.label} href={l.href} asChild>
+                <Pressable accessibilityRole="link">
+                  <View style={[styles.toolLink, { backgroundColor: theme.backgroundSelected }]}>
+                    <ThemedText type="smallBold">{l.label}</ThemedText>
+                  </View>
+                </Pressable>
               </Link>
             ))}
           </ScrollView>
@@ -347,7 +365,7 @@ export function LinkCard({ href, title, body, cta, children, style }: { href: Hr
   );
 }
 
-export function ProgressBar({ value, tone = 'accent', height = 8 }: { value: number; tone?: 'accent' | 'signal'; height?: number }) {
+export function ProgressBar({ value, tone = 'accent', height = 8 }: { value: number; tone?: 'accent' | 'signal' | 'danger' | 'success'; height?: number }) {
   const theme = useTheme();
   const pct = Math.max(0, Math.min(1, value));
   return (
@@ -411,10 +429,11 @@ const styles = StyleSheet.create({
    * nothing is squeezed; the 1pt nudge centres the capitals (not the line box) on the 28pt tile. */
   appWordmark: { fontSize: 20, lineHeight: 31, includeFontPadding: false, transform: [{ translateY: 1 }] },
   tagline: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
-  navLinks: { flexDirection: 'row' },
+  navLinks: { flexDirection: 'row', alignItems: 'center' },
   toolsRow: { width: '100%' },
   toolsInner: { gap: Spacing.two, paddingBottom: Spacing.two },
-  toolLink: { borderRadius: 8, paddingHorizontal: Spacing.three, minHeight: 36, justifyContent: 'center', display: 'flex' },
+  toolLink: { borderRadius: 8, paddingHorizontal: Spacing.three, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  navDivider: { width: 1, height: 20, alignSelf: 'center', marginHorizontal: Spacing.two },
   navLink: { paddingVertical: Spacing.two, paddingHorizontal: 6, minHeight: 44, justifyContent: 'center' },
   scroll: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Spacing.three, paddingTop: Spacing.four },
   column: { width: '100%', gap: Spacing.four },
