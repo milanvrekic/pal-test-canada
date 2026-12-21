@@ -5,7 +5,7 @@
 //   downloading code). `enabled: false` there hides every card without an app release; its lines and in-season flags win.
 // - Every tap goes through /xp/go/paltest/<app>, which counts the click and sends phones to the store with
 //   ct=xp-paltest (Apple) or utm_source=10ten-crosspromo (Play), desktops to the website, and phones whose
-//   store doesn't have the app yet (Shootable on iPhone) to its waitlist site.
+//   store doesn't have the app yet to its website.
 // - Until the Moment Engine knows the paltest site (or when the request fails), the built-in copy below is used and taps
 //   go straight to the store with the same campaign tags, so installs are still attributed.
 import { useEffect, useState } from 'react';
@@ -66,7 +66,7 @@ const BUILTIN: Record<AppId, Builtin> = {
     color: '#8E1B2E',
     months: [],
     soon: false,
-    // Google Play only (Dec 2026): iPhones still see "Coming soon" and go to the website's sign-up (see comingSoon).
+    ios: 'https://apps.apple.com/app/apple-store/id6842218601',
     android: 'https://play.google.com/store/apps/details?id=app.getshootable',
     web: 'https://getshootable.app',
   },
