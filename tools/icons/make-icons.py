@@ -19,18 +19,24 @@ GLYPH = """
   <rect x="186" y="292" width="652" height="440" rx="72"/>
   <circle cx="366" cy="462" r="58"/>
   <path d="M270 640 c14-64 56-96 96-96 s82 32 96 96"/>
-  <path d="M548 520 L614 586 L730 470"/>
+  <path d="M548 520 L614 586 L730 470"{check}/>
   <path d="M556 662 H730"/>"""
-# Flat blaze (hunter) orange: no gradient.
-TILE = "#E8590C"
+# Flat charcoal tile, white card, blaze orange check: no gradient, and distinct from Huntable's orange tile.
+TILE = "#26231F"
+CHECK = "#F2772E"
+# Brand orange, for the splash glyph.
+BRAND = "#E8590C"
 
 
-def svg(scale=1.0, colour="#FFFFFF", tile=True, radius=0):
-    """1024 x 1024: the glyph scaled about the centre, optionally on the orange tile (with rounded corners)."""
+def svg(scale=1.0, colour="#FFFFFF", tile=True, radius=0, check=CHECK):
+    """1024 x 1024: the glyph scaled about the centre, optionally on the charcoal tile (with rounded corners).
+
+    check=None draws the check in the same colour as the rest of the glyph."""
     bg = f'<rect width="1024" height="1024" rx="{radius}" fill="{TILE}"/>' if tile else ""
+    glyph = GLYPH.replace("{check}", f' stroke="{check}"' if check else "")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">{bg}'
             f'<g transform="translate(512 512) scale({scale}) translate(-512 -512)" fill="none" stroke="{colour}" '
-            f'stroke-width="54" stroke-linecap="round" stroke-linejoin="round">{GLYPH}\n</g></svg>')
+            f'stroke-width="54" stroke-linecap="round" stroke-linejoin="round">{glyph}\n</g></svg>')
 
 
 # path -> (svg, size, keep transparency)
@@ -44,12 +50,12 @@ OUT = {
     "app/public/icon-192.png": (svg(), 192, False),
     "app/public/apple-touch-icon.png": (svg(), 180, False),
     "app/assets/images/favicon.png": (svg(scale=1.08, radius=230), 48, True),
-    # Android adaptive icon: the glyph alone, inside the 66% safe circle, over a plain orange background layer.
+    # Android adaptive icon: the glyph alone, inside the 66% safe circle, over a plain charcoal background layer.
     "app/assets/images/android-icon-background.png": (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="{TILE}"/></svg>', 512, False),
     "app/assets/images/android-icon-foreground.png": (svg(scale=0.75, tile=False), 512, True),
-    "app/assets/images/android-icon-monochrome.png": (svg(scale=0.75, tile=False), 432, True),
+    "app/assets/images/android-icon-monochrome.png": (svg(scale=0.75, tile=False, check=None), 432, True),
     # Splash: the glyph in brand orange on the light splash background.
-    "app/assets/images/splash-icon.png": (svg(scale=0.95, colour=TILE, tile=False), 1024, True),
+    "app/assets/images/splash-icon.png": (svg(scale=0.95, colour=BRAND, tile=False, check=None), 1024, True),
 }
 
 (ROOT / "store/icon/pal-test-icon.svg").write_text(svg() + "\n")

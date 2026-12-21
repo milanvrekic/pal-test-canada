@@ -11,7 +11,7 @@ Look: a field manual from an outdoor brand. Warm off-white paper, charcoal ink, 
 | Role | Light | Use |
 | --- | --- | --- |
 | `accent` / `signal` | `#C2410C` blaze orange | Buttons, links, progress and the main action. Darker than the mark so white text and links pass AA (5.2:1 on white). |
-| `brand` | `#E8590C` | Logo mark, app icon tile, Android icon background and splash glyph |
+| `brand` | `#E8590C` | Logo mark in the header and splash glyph |
 | `select` | `#26231F` charcoal | Selected states (selected answer). Never orange or red, because danger red means "wrong". |
 | `text` / `textSecondary` | `#1F1D1A` / `#5B554D` | Warm charcoal ink |
 | `background` / `backgroundElement` | `#F5F2EC` / `#FFFFFF` | Warm paper canvas / cards |
@@ -20,7 +20,7 @@ Look: a field manual from an outdoor brand. Warm off-white paper, charcoal ink, 
 
 Dark mode uses the same roles on warm near-black (`#1A1816`, cards `#252220`) with a lighter orange (`#F2772E`) and dark text on it.
 
-Icons are drawn by `tools/icons/make-icons.py` (flat orange tile, white glyph). The Play feature graphic source is `store/play/feature-graphic.svg`.
+Icons are drawn by `tools/icons/make-icons.py` (flat charcoal `#26231F` tile, white licence card, `#F2772E` check). The tile is not orange so the app stands apart from Huntable, whose icon is a white glyph on orange. The Play feature graphic source is `store/play/feature-graphic.svg`.
 
 ## Type
 - Headings, numbers and body: **Geist** (variable font on the web, static files on native). The wordmark is **Khand** Bold, uppercase, as in the other portfolio apps. Fonts are in `app/assets/fonts` and `app/public/fonts`, licensed under the OFL.
