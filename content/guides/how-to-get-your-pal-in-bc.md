@@ -29,6 +29,6 @@ Getting a PAL in British Columbia takes three steps: pass the course, apply to t
 ## While you wait
 
 - **Planning to hunt?** A PAL alone doesn't let you hunt in BC. You also need CORE, BC's hunter education course, and a hunting licence. The guide "How to get a hunting licence in BC" walks through it.
-- **Want to shoot at a range?** Many BC ranges are run by clubs, so check a club's membership and orientation requirements before you go. Shootable, which shows where you can legally shoot in BC, is coming soon.
+- **Want to shoot at a range?** Many BC ranges are run by clubs, so check a club's membership and orientation requirements before you go. For Crown land, [Shootable](https://getshootable.app) checks whether a rule bans shooting at a spot today, with your firearm.
 
 Sources: RCMP Canadian Firearms Program, "Apply for a firearms licence", "Firearms forms" (RCMP 5592) and "Find an instructor"; student handbook, 2014.

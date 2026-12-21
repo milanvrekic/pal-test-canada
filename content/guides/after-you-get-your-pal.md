@@ -22,7 +22,7 @@ The storage and transport rules apply from the first day you own a firearm, and 
 
 - A range is where you build the handling habits from your course. Many clubs have a new-member orientation and range safety rules.
 - To take a restricted firearm to a range, it has to be an approved club or range, and you need an Authorization to Transport. Call the Canadian Firearms Program at 1-800-731-4000 to check whether a club is approved.
-- Shootable, from the same team as this app, will show where you can shoot today and with which firearm, for BC and Alberta. It's launching soon.
+- [Shootable](https://getshootable.app), from the same team as this app, checks whether a rule bans shooting at a spot today, with your firearm, in BC and Alberta.
 
 ## 4. Hunting: a separate provincial licence
 
