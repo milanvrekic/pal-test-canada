@@ -200,6 +200,16 @@ export function markForReview(progress: Progress, questionId: string, day: strin
   return { ...progress, answers: { ...progress.answers, [questionId]: next } };
 }
 
+/**
+ * An exam's picks with `pick` stored for question `at`. Previous goes back without dropping later picks, so they come
+ * back selected on the way forward. Picks stay contiguous: `at` is never past the first unanswered question.
+ */
+export function withPick(picks: readonly number[], at: number, pick: number | null): number[] {
+  const next = picks.slice();
+  if (pick !== null) next[at] = pick;
+  return next;
+}
+
 export function recordExam(progress: Progress, exam: ExamRecord): Progress {
   return { ...progress, exams: [...progress.exams, exam] };
 }

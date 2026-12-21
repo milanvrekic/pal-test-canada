@@ -18,6 +18,7 @@ import {
   shuffleOptions,
   markForReview,
   topicStats,
+  withPick,
   weakTopics,
   compareTopics,
   topicGroup,
@@ -246,4 +247,16 @@ test('shuffled options keep the same correct answer text and move it around', ()
   assert.equal(positions.size, 4);
   const tf = { ...bank[0], type: 'true-false' as const, options: ['True', 'False'], answer: 1 };
   assert.deepEqual(shuffleOptions(tf, seededRng(3)).options, ['True', 'False']);
+});
+
+test('going back in an exam keeps the picks made further on', () => {
+  // Answer 1, 2 and 3 (3 not yet confirmed), then Previous twice: nothing is lost.
+  let picks = withPick([], 0, 0);
+  picks = withPick(picks, 1, 1);
+  picks = withPick(picks, 2, 2); // Previous from question 3 stores its pick
+  assert.deepEqual(picks, [0, 1, 2]);
+  assert.deepEqual(withPick(picks, 1, 1), [0, 1, 2]); // Previous from question 2
+  assert.deepEqual(withPick(picks, 1, 3), [0, 3, 2]); // a changed pick replaces only that question
+  assert.deepEqual(withPick(picks, 3, null), [0, 1, 2]); // no pick on screen: nothing added
+  assert.equal(picks.length, 3); // the input is not changed
 });

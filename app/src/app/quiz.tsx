@@ -23,6 +23,7 @@ import {
   recordExam,
   today,
   topicLabel,
+  withPick,
 } from '@/features/quiz/engine';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
@@ -31,7 +32,7 @@ import { updateProgress, useProgress } from '@/lib/progress';
 import { reportProblem } from '@/lib/report';
 import { askForReviewAfterPass } from '@/lib/review';
 import { page } from '@/lib/seo';
-import { type SavedSession, clearSession, loadSession, saveSession } from '@/lib/session';
+import { type SavedSession, clearSession, loadSession, resumeAt, saveSession } from '@/lib/session';
 
 export function generateMetadata(): Metadata {
   return page('/quiz', {
@@ -126,11 +127,13 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
     if (mode !== 'mock' || !set || deadline) return;
     setDeadline(Date.now() + MOCK_MINUTES * 60_000);
   }, [mode, set, deadline]);
+  // The clock stops once the sitting is handed in: the results screen has no timer to redraw every second.
+  const handedIn = !!set && index >= set.length;
   useEffect(() => {
-    if (!deadline) return;
+    if (!deadline || handedIn) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, [deadline]);
+  }, [deadline, handedIn]);
   const remaining = deadline ? Math.max(0, deadline - now) : null;
   const timeUp = remaining === 0 && !!set && index < set.length;
   useEffect(() => {
@@ -138,8 +141,8 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
     // The answer on screen counts even if Next wasn't pressed (the bar already said "Saved"). Unanswered questions
     // count as wrong in the score, as on a real test, but they are not recorded as answers: they were never seen, so
     // they must not lower topic scores or fill Review.
-    const answered = selected !== null ? [...picks, selected] : picks;
-    const allPicks = [...answered, ...Array(set.length - answered.length).fill(-1)];
+    const answered = withPick(picks, index, selected);
+    const allPicks = [...answered, ...Array(Math.max(0, set.length - answered.length)).fill(-1)];
     const correct = set.filter((item, i) => allPicks[i] === item.answer).length;
     const day = today();
     updateProgress((p) => recordExam(recordExamAnswers(p, set, answered, day), { course, date: day, correct, total: set.length }));
@@ -160,16 +163,16 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
   // An exam or mock is also saved whenever it is left: Quit, Back, another tab or app, or the page closing. Saving only
   // after each answer lost the time spent on the current question, so a mock left after 30 minutes on one question
   // came back with the full hour. The latest state is kept here because the listeners are added once.
-  const live = useRef<{ course: Course; mode: 'exam' | 'mock'; set: Question[]; picks: number[]; deadline: number | null } | null>(null);
+  const live = useRef<{ course: Course; mode: 'exam' | 'mock'; set: Question[]; picks: number[]; at: number; deadline: number | null } | null>(null);
   live.current =
-    (mode === 'exam' || mode === 'mock') && set && index < set.length && picks.length > 0 ? { course, mode, set, picks, deadline } : null;
+    (mode === 'exam' || mode === 'mock') && set && index < set.length && picks.length > 0 ? { course, mode, set, picks, at: index, deadline } : null;
   useEffect(() => {
     const persist = () => {
       const l = live.current;
       if (!l) return;
       const remainingMs = l.deadline ? Math.max(0, l.deadline - Date.now()) : null;
       if (remainingMs === 0) return; // time is up: the sitting is being finished, not saved
-      saveSession({ course: l.course, mode: l.mode, set: l.set, picks: l.picks, remainingMs, savedOn: today() });
+      saveSession({ course: l.course, mode: l.mode, set: l.set, picks: l.picks, at: l.at, remainingMs, savedOn: today() });
     };
     const onHide = () => {
       if (typeof document === 'undefined' || document.visibilityState === 'hidden') persist();
@@ -199,8 +202,10 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
   }, []);
 
   const resumeSaved = (s: SavedSession) => {
+    const at = resumeAt(s);
     setPicks(s.picks);
-    setIndex(s.picks.length);
+    setIndex(at);
+    setSelected(s.picks[at] ?? null);
     if (s.remainingMs !== null) setDeadline(Date.now() + s.remainingMs);
     setSet(s.set);
     setSaved(null);
@@ -229,7 +234,7 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
             You answered {saved.picks.length} of {saved.set.length} questions in a {course.toUpperCase()} {mode === 'mock' ? 'test-day mock' : 'practice exam'} on{' '}
             {saved.savedOn}.{saved.remainingMs !== null ? ` ${Math.ceil(saved.remainingMs / 60_000)} minutes are left on the clock.` : ''}
           </ThemedText>
-          <Button label={`Continue from question ${saved.picks.length + 1}`} onPress={resume} />
+          <Button label={`Continue from question ${resumeAt(saved) + 1}`} onPress={resume} />
           <Button
             variant="secondary"
             label="Start a new one"
@@ -280,7 +285,8 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
 
   const next = () => {
     if (selected === null) return;
-    const allPicks = [...picks, selected];
+    // After Previous, the picks already made further on are kept, and come back selected on the way forward.
+    const allPicks = withPick(picks, index, selected);
     if (index + 1 === set.length) {
       const correct = set.filter((item, i) => allPicks[i] === item.answer).length;
       // An exam's picks can change until it is handed in (Previous goes back), so its answers are recorded together at
@@ -290,17 +296,19 @@ function Session({ course, mode, topic, autoResume }: { course: Course; mode: Mo
       track({ name: 'test_completed', course, mode, correct, total: set.length });
     } else if (mode === 'exam' || mode === 'mock') {
       // Saved after every answer, so a closed tab or app doesn't lose the sitting.
-      saveSession({ course, mode, set, picks: allPicks, remainingMs: deadline ? Math.max(0, deadline - Date.now()) : null, savedOn: today() });
+      saveSession({ course, mode, set, picks: allPicks, at: index + 1, remainingMs: deadline ? Math.max(0, deadline - Date.now()) : null, savedOn: today() });
     }
     setPicks(allPicks);
-    setSelected(null);
+    setSelected(isExam ? (allPicks[index + 1] ?? null) : null);
     setIndex(index + 1);
   };
   // Exams and mocks can go back, as on the paper test: the earlier pick comes back selected and can be changed.
   const previous = () => {
     if (!isExam || index === 0) return;
-    setSelected(picks[index - 1] ?? null);
-    setPicks(picks.slice(0, index - 1));
+    // Keep this question's pick (and every later one): going back must not undo answers already given.
+    const allPicks = withPick(picks, index, selected);
+    setPicks(allPicks);
+    setSelected(allPicks[index - 1] ?? null);
     setIndex(index - 1);
   };
   keys.current = quitting ? { count: 0 } : { choose, next, count: q.options.length, canGoOn: selected !== null };

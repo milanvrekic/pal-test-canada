@@ -13,8 +13,10 @@ export type SavedSession = {
   mode: 'exam' | 'mock';
   /** The questions in order, with their options already shuffled. */
   set: Question[];
-  /** The pick for each question answered so far. */
+  /** The pick for each question answered so far. After Previous, picks can run past the question on screen. */
   picks: number[];
+  /** The question on screen when it was saved (0-based). Missing in sittings saved before Previous kept later picks. */
+  at?: number;
   /** Mock only: time left on the clock when it was saved. The clock pauses while the sitting is closed. */
   remainingMs: number | null;
   savedOn: string;
@@ -36,8 +38,12 @@ const usable = (s: SavedSession | null, course: Course, mode: Kind): s is SavedS
   Array.isArray(s.set) &&
   Array.isArray(s.picks) &&
   s.picks.length > 0 &&
-  s.picks.length < s.set.length &&
+  s.picks.length <= s.set.length &&
+  resumeAt(s) < s.set.length &&
   (s.remainingMs === null || s.remainingMs > 0);
+
+/** The question a saved sitting picks up at (0-based). */
+export const resumeAt = (s: Pick<SavedSession, 'picks' | 'at'>): number => s.at ?? s.picks.length;
 
 async function read(key: string): Promise<SavedSession | null> {
   try {

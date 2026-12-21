@@ -33,7 +33,7 @@ import { coursesPath, drills, practicalDrills, questions } from '@/lib/content';
 import { useProvince } from '@/lib/province';
 import { useCourse } from '@/lib/course';
 import { useProgress } from '@/lib/progress';
-import { type SavedSession, loadSessions } from '@/lib/session';
+import { type SavedSession, loadSessions, resumeAt } from '@/lib/session';
 import { useTracker } from '@/lib/tracker';
 
 export function generateMetadata(): Metadata {
@@ -341,7 +341,7 @@ function useUnfinished(course: Course): SavedSession | null {
 }
 
 const unfinishedLabel = (s: SavedSession) =>
-  `Finish your ${s.mode === 'mock' ? 'test-day mock' : 'practice exam'}: question ${s.picks.length + 1} of ${s.set.length}`;
+  `Finish your ${s.mode === 'mock' ? 'test-day mock' : 'practice exam'}: question ${resumeAt(s) + 1} of ${s.set.length}`;
 
 function UpNext({
   unfinished,
@@ -369,7 +369,7 @@ function UpNext({
         body: `You answered ${unfinished.picks.length} of ${unfinished.set.length} questions${
           unfinished.remainingMs !== null ? `, with ${Math.ceil(unfinished.remainingMs / 60_000)} minutes left on the clock` : ''
         }. It counts toward readiness once it's finished.`,
-        label: `Continue from question ${unfinished.picks.length + 1}`,
+        label: `Continue from question ${resumeAt(unfinished) + 1}`,
         href: { pathname: '/quiz', params: { course, mode: unfinished.mode, resume: '1' } },
       }
     : due > 0
