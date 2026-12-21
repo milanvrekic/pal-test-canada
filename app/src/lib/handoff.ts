@@ -4,8 +4,8 @@
 // - The app reads https://command.10tenstudio.com/xp/paltest.json once per session. It is data only (both stores forbid
 //   downloading code). `enabled: false` there hides every card without an app release; its lines and in-season flags win.
 // - Every tap goes through /xp/go/paltest/<app>, which counts the click and sends phones to the store with
-//   ct=xp-paltest (Apple) or utm_source=10ten-crosspromo (Play), desktops to the website, and pre-launch apps
-//   (Shootable) to their waitlist site.
+//   ct=xp-paltest (Apple) or utm_source=10ten-crosspromo (Play), desktops to the website, and phones whose
+//   store doesn't have the app yet (Shootable on iPhone) to its waitlist site.
 // - Until the Moment Engine knows the paltest site (or when the request fails), the built-in copy below is used and taps
 //   go straight to the store with the same campaign tags, so installs are still attributed.
 import { useEffect, useState } from 'react';
@@ -65,7 +65,9 @@ const BUILTIN: Record<AppId, Builtin> = {
     line: 'Where can I shoot today, with this firearm? For BC and Alberta PAL holders.',
     color: '#8E1B2E',
     months: [],
-    soon: true,
+    soon: false,
+    // Google Play only (Dec 2026): iPhones still see "Coming soon" and go to the website's sign-up (see comingSoon).
+    android: 'https://play.google.com/store/apps/details?id=app.getshootable',
     web: 'https://getshootable.app',
   },
 };
@@ -129,10 +131,15 @@ export function hrefFor(item: PromoItem, placement: string): string {
   return directLink(item.id, placement);
 }
 
+/** Not out yet for this person: the app hasn't launched, or it's on Google Play only and they're on an iPhone. */
+function comingSoon(id: AppId, launched = !BUILTIN[id].soon): boolean {
+  return !launched || (deviceOs() === 'ios' && !BUILTIN[id].ios);
+}
+
 function builtinItems(month: number): PromoItem[] {
   return (Object.keys(BUILTIN) as AppId[]).map((id) => {
     const a = BUILTIN[id];
-    return { id, name: a.name, line: a.line, color: a.color, inSeason: a.months.includes(month), soon: a.soon, href: directLink(id) };
+    return { id, name: a.name, line: a.line, color: a.color, inSeason: a.months.includes(month), soon: comingSoon(id), href: directLink(id) };
   });
 }
 
@@ -152,7 +159,7 @@ function load(): Promise<PromoItem[] | null> {
       // Only the apps known here are shown; anything the feed doesn't list keeps the built-in copy.
       return fallback.map((b) => {
         const r = remote.get(b.id);
-        return r && /^https:\/\//.test(r.href) ? { ...b, name: r.name, line: r.line, inSeason: r.inSeason, soon: r.soon, href: r.href } : b;
+        return r && /^https:\/\//.test(r.href) ? { ...b, name: r.name, line: r.line, inSeason: r.inSeason, soon: comingSoon(b.id, !r.soon), href: r.href } : b;
       });
     })
     .catch(() => builtinItems(new Date().getMonth() + 1));
