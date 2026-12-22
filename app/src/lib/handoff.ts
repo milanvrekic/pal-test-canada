@@ -32,7 +32,7 @@ type Builtin = { name: string; line: string; color: string; months: number[]; so
 const BUILTIN: Record<AppId, Builtin> = {
   huntable: {
     name: 'Huntable',
-    line: 'Can I hunt here today? Seasons in BC, Alberta, Ontario, Nova Scotia and New Brunswick.',
+    line: 'Can I hunt here today? Seasons in BC, Alberta, Saskatchewan, Ontario, NS and NB.',
     color: '#7A4A1C',
     months: [9, 10, 11],
     soon: false,
@@ -171,7 +171,7 @@ export const APPS_BY_PROVINCE: Record<string, AppId[]> = {
   BC: ['huntable', 'fishable', 'campable', 'shootable'],
   AB: ['shootable', 'huntable', 'fishable', 'campable'],
   ON: ['huntable', 'fishable', 'campable'],
-  SK: ['fishable'],
+  SK: ['huntable', 'fishable'],
   NS: ['huntable'],
   NB: ['huntable'],
 };
