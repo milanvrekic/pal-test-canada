@@ -11,6 +11,10 @@ Follows the Moment Engine's site cross-promotion (10ten-command: `netlify/lib/pr
 - Every tap goes through `/xp/go/paltest/<app>`: the Moment Engine counts the click, then sends phones to the store with
   `ct=xp-paltest` (Apple) or `utm_source=10ten-crosspromo` (Play), desktops to the website, and phones whose
   store doesn't have the app yet to its website. Installs show up under **Growth → Installs by campaign** as `xp-paltest`.
+- Exceptions: iPhones skip the redirect for every app (Apple campaign `pal-test-app`), and Android phones skip it for
+  Shootable. Both open Shootable's store page for new PAL holders (`iosPage` = Apple's `ppid`, `androidListing` = Google
+  Play's `listing=new-pal`), which the redirect doesn't know. The dashboard's click count therefore misses these taps;
+  `handoff_click` still has them, and Play installs keep the `10ten-crosspromo` tags.
 - Until the Moment Engine knows the `paltest` site, or if the request fails, the app uses its built-in copy and links
   straight to the store with the same tags, so installs are still attributed.
 - In-app event `handoff_click { destination, placement }` records where the tap happened (the redirect only knows the app).
