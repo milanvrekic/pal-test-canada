@@ -26,8 +26,10 @@ export type PromoItem = {
 const FEED = 'https://command.10tenstudio.com/xp/paltest.json';
 const CAMPAIGN = 'paltest';
 
-type Builtin = { name: string; line: string; color: string; months: number[]; soon: boolean; ios?: string; android?: string; web: string };
+type Builtin = { name: string; line: string; color: string; months: number[]; soon: boolean; ios?: string; android?: string; iosPage?: string; androidListing?: string; web: string };
 
+// iosPage and androidListing are the app's store pages for new PAL holders: Apple's custom product page id (ppid) and Google
+// Play's custom listing name. If a store ever drops the page, the same link opens the app's main page.
 // Names, lines, colours, seasons and store links copied from 10ten-command DEFAULT_APPS and DEFAULT_PROMO.
 const BUILTIN: Record<AppId, Builtin> = {
   huntable: {
@@ -68,6 +70,8 @@ const BUILTIN: Record<AppId, Builtin> = {
     soon: false,
     ios: 'https://apps.apple.com/app/apple-store/id6842218601',
     android: 'https://play.google.com/store/apps/details?id=app.getshootable',
+    iosPage: 'bad2c140-481c-46f9-89ea-f4a02efcf677',
+    androidListing: 'new-pal',
     web: 'https://getshootable.app',
   },
 };
@@ -115,10 +119,10 @@ export function directLink(id: AppId, placement?: string, os: string = Platform.
   const where = deviceOs(os);
   const spot = placement ? placement.replace(/[^a-z0-9_]/gi, '').slice(0, 28) : '';
   if (!a.soon && where === 'ios' && a.ios) {
-    return `${a.ios}?pt=${APPLE_PROVIDER_TOKEN}&ct=${APPLE_CAMPAIGN}&mt=8`;
+    return `${a.ios}?${a.iosPage ? `ppid=${a.iosPage}&` : ''}pt=${APPLE_PROVIDER_TOKEN}&ct=${APPLE_CAMPAIGN}&mt=8`;
   }
   const utm = `utm_source=10ten-crosspromo&utm_medium=${Platform.OS === 'web' ? 'web' : 'app'}&utm_campaign=${CAMPAIGN}${spot ? `&utm_content=${spot}` : ''}`;
-  if (!a.soon && where === 'android' && a.android) return `${a.android}&referrer=${encodeURIComponent(utm)}`;
+  if (!a.soon && where === 'android' && a.android) return `${a.android}${a.androidListing ? `&listing=${a.androidListing}` : ''}&referrer=${encodeURIComponent(utm)}`;
   return `${a.web}/?${utm}`;
 }
 
@@ -127,6 +131,8 @@ export function hrefFor(item: PromoItem, placement: string): string {
   // iPhones go straight to the App Store with the pal-test-app campaign: the /xp/go redirect tags Apple links with its
   // own ct, which would split App Store attribution. Taps are still counted, with their placement, by our handoff_click event (lib/analytics.ts).
   if (!item.soon && deviceOs() === 'ios' && BUILTIN[item.id].ios) return directLink(item.id, placement);
+  // Android phones skip the redirect too when the app has its own listing for new PAL holders, which the redirect doesn't know.
+  if (!item.soon && deviceOs() === 'android' && BUILTIN[item.id].androidListing) return directLink(item.id, placement);
   if (item.href.includes('/xp/go/')) return `${item.href}${item.href.includes('?') ? '&' : '?'}placement=${encodeURIComponent(placement)}`;
   return directLink(item.id, placement);
 }
